@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions - NFTVest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faq-section {
+        padding: 80px 0;
+        background-color: #f8f9fa;
+    }
+    
+    .faq-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+    
+    .faq-categories {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .faq-category-btn {
+        padding: 10px 20px;
+        margin: 0 10px 10px 0;
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .faq-category-btn:hover,
+    .faq-category-btn.active {
+        background-color: #6c5ce7;
+        color: #fff;
+        border-color: #6c5ce7;
+    }
+    
+    .faq-item {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .faq-item:hover {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+    }
+    
+    .faq-question {
+        padding: 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+        color: #333;
+        transition: all 0.3s ease;
+    }
+    
+    .faq-question i {
+        transition: all 0.3s ease;
+    }
+    
+    .faq-question.active i {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .faq-answer.active {
+        padding: 0 20px 20px;
+        max-height: 1000px;
+    }
+    
+    .faq-answer p {
+        margin-bottom: 10px;
+    }
+    
+    .faq-answer p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .faq-category {
+        display: none;
+    }
+    
+    .faq-category.active {
+        display: block;
+    }
+    
+    .search-container {
+        margin-bottom: 30px;
+        position: relative;
+    }
+    
+    .search-container input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 30px;
+        font-size: 16px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .search-container input:focus {
+        outline: none;
+        border-color: #6c5ce7;
+        box-shadow: 0 5px 20px rgba(108, 92, 231, 0.2);
+    }
+    
+    .search-container i {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c5ce7;
+    }
+    
+    .no-results {
+        text-align: center;
+        padding: 30px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        display: none;
+    }
+    
+    .contact-support {
+        text-align: center;
+        margin-top: 50px;
+    }
+    
+    .contact-support h3 {
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .faq-categories {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .faq-category-btn {
+            margin: 0 0 10px 0;
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="faq-section">
+    <div class="container">
+        <div class="faq-header">
+            <h1>Frequently Asked Questions</h1>
+            <p>Find answers to the most common questions about NFTVest</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="faq-search" placeholder="Search for questions...">
+            <i class="fas fa-search"></i>
+        </div>
+        
+        <div class="faq-categories">
+            <button class="faq-category-btn active" data-category="general">General</button>
+            <button class="faq-category-btn" data-category="nft">NFT Basics</button>
+            <button class="faq-category-btn" data-category="investment">Investments</button>
+            <button class="faq-category-btn" data-category="security">Security</button>
+        </div>
+        
+        <div class="no-results">
+            <h3>No results found</h3>
+            <p>Try different keywords or contact our support team for assistance</p>
+            <a href="#contact-support" class="btn btn-primary mt-3">Contact Support</a>
+        </div>
+        
+        {% if faqs %}
+            {% for category_name in "General,NFT,Investment,Security"|split:"," %}
+                <div class="faq-category {% if forloop.first %}active{% endif %}" id="{{ category_name|lower }}-faqs">
+                    {% for faq in faqs %}
+                        {% if faq.category|lower == category_name|lower %}
+                            <div class="faq-item">
+                                <div class="faq-question" data-target="{{ category_name|lower }}-{{ forloop.counter }}">
+                                    <span>{{ faq.question }}</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer" id="{{ category_name|lower }}-{{ forloop.counter }}">
+                                    {{ faq.answer|safe }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% else %}
+        <!-- Fallback static FAQs if no database entries -->
+        <div class="faq-category active" id="general-faqs">
+            <div class="faq-item">
+                <div class="faq-question" data-target="general-1">
+                    <span>What is NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="general-1">
+                    <p>NFTVest is a platform that combines NFT marketplace functionality with investment opportunities. Users can buy, sell, and trade NFTs, as well as invest in various NFT-backed investment plans to earn passive income.</p>
+                    <p>Our platform is designed to make NFT investing accessible to everyone, whether you're a seasoned investor or just getting started in the world of digital assets.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="general-2">
+                    <span>How do I get started with NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="general-2">
+                    <p>Getting started with NFTVest is easy:</p>
+                    <ol>
+                        <li>Create an account by signing up with your email address</li>
+                        <li>Complete the KYC verification process to ensure security</li>
+                        <li>Deposit funds into your account using one of our supported payment methods</li>
+                        <li>Start exploring NFTs in the marketplace or choose an investment plan that suits your goals</li>
+                    </ol>
+                    <p>Our user-friendly interface makes it simple to navigate through the platform and make informed decisions about your investments.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="general-3">
+                    <span>What payment methods are accepted?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="general-3">
+                    <p>NFTVest accepts a variety of payment methods to make depositing and withdrawing funds convenient for our users:</p>
+                    <ul>
+                        <li>Cryptocurrencies: Bitcoin (BTC), Ethereum (ETH), Tether (USDT), and more</li>
+                        <li>Credit/Debit Cards: Visa, Mastercard, American Express</li>
+                        <li>Bank Transfers: Wire transfers and ACH payments</li>
+                        <li>E-wallets: PayPal, Skrill, and Neteller</li>
+                    </ul>
+                    <p>All transactions are secured with industry-standard encryption to ensure the safety of your funds.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="general-4">
+                    <span>Is NFTVest available worldwide?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="general-4">
+                    <p>NFTVest is available in most countries worldwide. However, due to regulatory restrictions, our services may be limited or unavailable in certain jurisdictions. Please check our Terms of Service for the most up-to-date information on supported countries.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- NFT Basics FAQs -->
+        <div class="faq-category" id="nft-faqs">
+            <div class="faq-item">
+                <div class="faq-question" data-target="nft-1">
+                    <span>What are NFTs?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="nft-1">
+                    <p>NFTs (Non-Fungible Tokens) are unique digital assets that represent ownership of a specific item or piece of content on the blockchain. Unlike cryptocurrencies such as Bitcoin or Ethereum, which are fungible and can be exchanged on a like-for-like basis, each NFT has distinct properties that make it unique and non-interchangeable.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="nft-2">
+                    <span>How do I buy or sell NFTs on NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="nft-2">
+                    <p>Buying and selling NFTs on NFTVest is straightforward:</p>
+                    <p><strong>To buy NFTs:</strong></p>
+                    <ol>
+                        <li>Browse the marketplace and find an NFT you're interested in</li>
+                        <li>Click on the NFT to view its details</li>
+                        <li>Click the "Buy Now" button or place a bid if it's an auction</li>
+                        <li>Confirm the transaction and the NFT will be transferred to your wallet</li>
+                    </ol>
+                    <p><strong>To sell NFTs:</strong></p>
+                    <ol>
+                        <li>Go to your profile and select the NFT you want to sell</li>
+                        <li>Click "List for Sale" and set your price or auction parameters</li>
+                        <li>Confirm the listing and your NFT will appear in the marketplace</li>
+                        <li>Once sold, you'll receive the funds in your wallet</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="nft-3">
+                    <span>What types of NFTs are available on NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="nft-3">
+                    <p>NFTVest supports a wide variety of NFT types, including:</p>
+                    <ul>
+                        <li>Digital Art: Illustrations, paintings, and generative art</li>
+                        <li>Collectibles: Trading cards, avatars, and virtual items</li>
+                        <li>Music: Songs, albums, and sound clips</li>
+                        <li>Videos: Short films, animations, and video clips</li>
+                        <li>Virtual Real Estate: Parcels of land in virtual worlds</li>
+                        <li>Domain Names: Blockchain-based domain names</li>
+                        <li>Gaming Assets: In-game items, characters, and skins</li>
+                    </ul>
+                    <p>Our marketplace is constantly expanding to include new and innovative NFT categories.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="nft-4">
+                    <span>Can I create my own NFTs on NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="nft-4">
+                    <p>Yes, NFTVest allows users to create (mint) their own NFTs directly on our platform. You can upload your digital content, set properties and royalties, and mint it as an NFT with just a few clicks. Our user-friendly minting process makes it easy for creators to tokenize their work and start selling it on the marketplace.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Investment FAQs -->
+        <div class="faq-category" id="investment-faqs">
+            <div class="faq-item">
+                <div class="faq-question" data-target="investment-1">
+                    <span>How do NFT investments work?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="investment-1">
+                    <p>NFT investments on NFTVest work by allowing users to invest in carefully curated portfolios of high-potential NFTs. Instead of purchasing individual NFTs, you can invest in diversified collections managed by our team of experts.</p>
+                    <p>These investment plans offer different risk levels, durations, and expected returns. Your investment grows as the value of the underlying NFT assets increases, and you receive regular profit distributions based on the performance of your chosen plan.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="investment-2">
+                    <span>What investment plans are available?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="investment-2">
+                    <p>NFTVest offers several investment plans to suit different goals and risk appetites:</p>
+                    <ul>
+                        <li><strong>Starter Plan:</strong> Low minimum investment, moderate returns, shorter duration</li>
+                        <li><strong>Growth Plan:</strong> Medium investment requirement, higher potential returns, medium duration</li>
+                        <li><strong>Premium Plan:</strong> Higher investment threshold, maximum potential returns, longer duration</li>
+                        <li><strong>Custom Plans:</strong> Tailored investment strategies for high-net-worth individuals</li>
+                    </ul>
+                    <p>Each plan has different characteristics in terms of minimum investment amount, expected ROI, and investment duration. You can view detailed information about each plan on our Investment Plans page.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="investment-3">
+                    <span>How are returns calculated and distributed?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="investment-3">
+                    <p>Returns on NFTVest investment plans are calculated based on the performance of the underlying NFT assets in each portfolio. Our team actively manages these portfolios to maximize returns while managing risk.</p>
+                    <p>Profit distributions typically occur on a monthly basis, although some plans may have different distribution schedules. You can choose to have your profits automatically reinvested or withdrawn to your wallet.</p>
+                    <p>The exact return percentage varies depending on market conditions and the specific investment plan you choose, but historical performance data is available for each plan to help you make informed decisions.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="investment-4">
+                    <span>Can I withdraw my investment before the term ends?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="investment-4">
+                    <p>Yes, you can withdraw your investment before the term ends, but early withdrawals may be subject to fees depending on the specific terms of your investment plan. These fees are designed to encourage long-term investment and ensure stability for all investors.</p>
+                    <p>The early withdrawal fee typically decreases the longer you've held your investment. For example, withdrawing after 50% of the investment term might incur a lower fee than withdrawing after only 25% of the term.</p>
+                    <p>Detailed information about early withdrawal terms is provided when you select an investment plan.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security FAQs -->
+        <div class="faq-category" id="security-faqs">
+            <div class="faq-item">
+                <div class="faq-question" data-target="security-1">
+                    <span>How secure is NFTVest?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="security-1">
+                    <p>NFTVest employs multiple layers of security to protect our users' assets and personal information:</p>
+                    <ul>
+                        <li>Advanced encryption for all sensitive data</li>
+                        <li>Two-factor authentication (2FA) for account access</li>
+                        <li>Cold storage for the majority of crypto assets</li>
+                        <li>Regular security audits by independent third parties</li>
+                        <li>Compliance with industry-standard security protocols</li>
+                        <li>24/7 security monitoring for suspicious activities</li>
+                    </ul>
+                    <p>We prioritize the security of our platform and continuously update our security measures to address emerging threats.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="security-2">
+                    <span>Why is KYC verification required?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="security-2">
+                    <p>KYC (Know Your Customer) verification is required for several important reasons:</p>
+                    <ul>
+                        <li>To comply with international anti-money laundering (AML) regulations</li>
+                        <li>To prevent fraud and protect our users from unauthorized account access</li>
+                        <li>To ensure the legitimacy of transactions on our platform</li>
+                        <li>To build trust and transparency within our community</li>
+                    </ul>
+                    <p>The KYC process typically involves providing proof of identity (such as a passport or driver's license) and proof of address (such as a utility bill). This information is securely stored and protected in accordance with data protection regulations.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="security-3">
+                    <span>How is my personal information protected?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="security-3">
+                    <p>NFTVest takes the protection of your personal information very seriously. We implement the following measures to ensure your data remains secure:</p>
+                    <ul>
+                        <li>End-to-end encryption for all personal data</li>
+                        <li>Strict access controls limiting who can view your information</li>
+                        <li>Regular data protection impact assessments</li>
+                        <li>Compliance with GDPR and other relevant data protection regulations</li>
+                        <li>Clear privacy policies outlining how your data is used</li>
+                        <li>Option to delete your account and associated data</li>
+                    </ul>
+                    <p>We only collect information that is necessary for providing our services and never sell your personal data to third parties.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" data-target="security-4">
+                    <span>What should I do if I suspect unauthorized activity on my account?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer" id="security-4">
+                    <p>If you suspect unauthorized activity on your account, take these immediate steps:</p>
+                    <ol>
+                        <li>Change your password immediately</li>
+                        <li>Enable two-factor authentication if not already enabled</li>
+                        <li>Contact our support team through the secure channel in your account</li>
+                        <li>Review your recent transactions and report any suspicious activity</li>
+                        <li>Check your email for any notifications about account changes</li>
+                    </ol>
+                    <p>Our security team will investigate the issue promptly and take appropriate measures to secure your account and assets.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="contact-support" id="contact-support">
+            <h3>Still have questions?</h3>
+            <p>Our support team is ready to assist you with any questions or concerns you may have.</p>
+            <a href="{% url 'dashboard:contact' %}" class="btn btn-primary btn-lg">Contact Support</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // FAQ toggle functionality
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', function() {
+                const target = this.getAttribute('data-target');
+                const answer = document.getElementById(target);
+                
+                // Toggle active class
+                this.classList.toggle('active');
+                answer.classList.toggle('active');
+            });
+        });
+        
+        // Category switching
+        const categoryButtons = document.querySelectorAll('.faq-category-btn');
+        const categories = document.querySelectorAll('.faq-category');
+        
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                
+                // Remove active class from all buttons and categories
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                categories.forEach(cat => cat.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding category
+                this.classList.add('active');
+                document.getElementById(category + '-faqs').classList.add('active');
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('faq-search');
+        const noResults = document.querySelector('.no-results');
+        
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            let resultsFound = false;
+            
+            if (searchTerm.length < 2) {
+                // Show all items if search term is too short
+                faqQuestions.forEach(question => {
+                    question.parentElement.style.display = 'block';
+                });
+                
+                // Show the active category, hide others
+                categories.forEach(category => {
+                    if (category.classList.contains('active')) {
+                        category.style.display = 'block';
+                    } else {
+                        category.style.display = 'none';
+                    }
+                });
+                
+                noResults.style.display = 'none';
+                return;
+            }
+            
+            // Show all categories for searching
+            categories.forEach(category => {
+                category.style.display = 'block';
+            });
+            
+            // Filter questions
+            faqQuestions.forEach(question => {
+                const questionText = question.querySelector('span').textContent.toLowerCase();
+                const answer = document.getElementById(question.getAttribute('data-target'));
+                const answerText = answer.textContent.toLowerCase();
+                
+                if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+                    question.parentElement.style.display = 'block';
+                    resultsFound = true;
+                } else {
+                    question.parentElement.style.display = 'none';
+                }
+            });
+            
+            // Show/hide no results message
+            if (resultsFound) {
+                noResults.style.display = 'none';
+            } else {
+                noResults.style.display = 'block';
+            }
+        });
+    });
+</script>
+{% endblock %} 

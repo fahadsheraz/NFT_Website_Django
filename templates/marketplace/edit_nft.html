@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit NFT - {{ nft.name }}{% endblock %}
+
+{% block content %}
+<div class="edit-nft-container py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'marketplace:home' %}">Marketplace</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'marketplace:nft_detail' nft_id=nft.id %}">{{ nft.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit</li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">Edit NFT</h3>
+                        <p class="mb-0 small">Admin Only: Update NFT details</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="name" class="form-label">NFT Name</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ nft.name }}" required>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" required>{{ nft.description }}</textarea>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="price" class="form-label">Price (ETH)</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="price" name="price" step="0.001" min="0.001" value="{{ nft.price }}" required>
+                                        <span class="input-group-text">ETH</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="category" class="form-label">Category</label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        {% for category in categories %}
+                                        <option value="{{ category.id }}" {% if category.id == nft.category.id %}selected{% endif %}>{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="image" class="form-label">NFT Image</label>
+                                <div class="mb-3">
+                                    <img src="{{ nft.image.url }}" alt="{{ nft.name }}" class="img-thumbnail" style="max-height: 200px;">
+                                </div>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                <div class="form-text">Upload a new image to replace the current one (optional).</div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <a href="{% url 'marketplace:nft_detail' nft_id=nft.id %}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

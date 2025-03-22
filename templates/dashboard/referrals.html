@@ -1,0 +1,452 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Referrals - NFTVest{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">Referral Program</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="d-none d-lg-block">Referral Program</h4>
+                    </div>
+                </div>
+                
+                <!-- Referral Overview -->
+                <div class="row mb-4">
+                    <div class="col-lg-4 mb-4 mb-lg-0">
+                        <div class="dashboard-card h-100">
+                            <div class="dashboard-card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-users fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="mb-2">Total Referrals</h5>
+                                <h2 class="mb-3">{{ direct_referrals.count }}</h2>
+                                <p class="text-muted">People who joined using your referral link</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 mb-4 mb-lg-0">
+                        <div class="dashboard-card h-100">
+                            <div class="dashboard-card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-coins fa-3x text-warning"></i>
+                                </div>
+                                <h5 class="mb-2">Total Earnings</h5>
+                                <h2 class="mb-3 text-success">${{ total_earnings|floatformat:2 }}</h2>
+                                <p class="text-muted">Commissions earned from referrals</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <div class="dashboard-card h-100">
+                            <div class="dashboard-card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-percentage fa-3x text-info"></i>
+                                </div>
+                                <h5 class="mb-2">Commission Rate</h5>
+                                <h2 class="mb-3">{{ level1_percentage }}%</h2>
+                                <p class="text-muted">On all investments made by your referrals</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Referral Link Card -->
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Your Referral Link</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="row">
+                            <div class="col-lg-7 mb-4 mb-lg-0">
+                                <p>Share this link with your friends and earn {{ level1_percentage }}% commission on their investments!</p>
+                                <div class="input-group mb-3">
+                                    <input type="text" class="form-control" id="referral-link" value="{{ referral_link }}" readonly>
+                                    <button class="btn btn-primary" type="button" id="copy-referral-link">
+                                        <i class="fas fa-copy me-2"></i>Copy
+                                    </button>
+                                </div>
+                                <div class="referral-code-display mb-3">
+                                    <span class="referral-code-label">Your Unique Referral Code:</span>
+                                    <span class="referral-code-value">{{ user_profile.referral_code }}</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ referral_link|urlencode }}" target="_blank" class="btn btn-outline-primary">
+                                        <i class="fab fa-facebook-f me-2"></i>Share on Facebook
+                                    </a>
+                                    <a href="https://twitter.com/intent/tweet?url={{ referral_link|urlencode }}&text=Join%20NFTVest%20and%20start%20investing%20in%20NFTs%20today!" target="_blank" class="btn btn-outline-info">
+                                        <i class="fab fa-twitter me-2"></i>Share on Twitter
+                                    </a>
+                                    <a href="https://wa.me/?text=Join%20NFTVest%20and%20start%20investing%20in%20NFTs%20today!%20{{ referral_link|urlencode }}" target="_blank" class="btn btn-outline-success">
+                                        <i class="fab fa-whatsapp me-2"></i>Share on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-5 text-center">
+                                <div class="qr-code-container">
+                                    <h6 class="mb-3">Scan QR Code</h6>
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ referral_link|urlencode }}" alt="Referral QR Code" class="img-fluid qr-code-image">
+                                    <p class="mt-3 mb-0">Scan this QR code to share your referral link</p>
+                                    <a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ referral_link|urlencode }}&download=1" class="btn btn-sm btn-outline-secondary mt-2">
+                                        <i class="fas fa-download me-1"></i>Download QR Code
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Referral Tiers Card -->
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Referral Tiers</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-4 mb-md-0">
+                                <div class="referral-tier-card">
+                                    <div class="referral-tier-header">
+                                        <i class="fas fa-user-friends"></i>
+                                        <h5>Level 1</h5>
+                                    </div>
+                                    <div class="referral-tier-body">
+                                        <h3 class="text-primary">{{ level1_percentage }}%</h3>
+                                        <p>Direct referrals</p>
+                                        <div class="referral-count">
+                                            <span class="badge bg-primary">{{ direct_referrals.count }} users</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-4 mb-md-0">
+                                <div class="referral-tier-card">
+                                    <div class="referral-tier-header">
+                                        <i class="fas fa-user-friends"></i>
+                                        <h5>Level 2</h5>
+                                    </div>
+                                    <div class="referral-tier-body">
+                                        <h3 class="text-info">{{ level2_percentage }}%</h3>
+                                        <p>Friends of friends</p>
+                                        <div class="referral-count">
+                                            <span class="badge bg-info">{{ level2_referrals.count }} users</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="referral-tier-card">
+                                    <div class="referral-tier-header">
+                                        <i class="fas fa-user-friends"></i>
+                                        <h5>Level 3</h5>
+                                    </div>
+                                    <div class="referral-tier-body">
+                                        <h3 class="text-success">{{ level3_percentage }}%</h3>
+                                        <p>Extended network</p>
+                                        <div class="referral-count">
+                                            <span class="badge bg-success">{{ level3_referrals.count }} users</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Referral List -->
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Your Referrals</h5>
+                    </div>
+                    <div class="dashboard-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Joined Date</th>
+                                        <th>Total Invested</th>
+                                        <th>Your Commission</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if direct_referrals %}
+                                        {% for referral in direct_referrals %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {% if referral.profile_picture %}
+                                                        <img src="{{ referral.profile_picture.url }}" alt="{{ referral.user.username }}" class="referral-avatar me-2">
+                                                    {% else %}
+                                                        <div class="referral-avatar-placeholder me-2">
+                                                            <i class="fas fa-user"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6 class="mb-0">{{ referral.user.get_full_name }}</h6>
+                                                        <small class="text-muted">@{{ referral.user.username }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{{ referral.user.date_joined|date:"M d, Y" }}</td>
+                                            <td>${{ referral.total_invested|default:"0.00"|floatformat:2 }}</td>
+                                            <td class="text-success">${{ referral.commission_earned|default:"0.00"|floatformat:2 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-users fa-3x text-muted"></i>
+                                                </div>
+                                                <p class="mb-0">You don't have any referrals yet.</p>
+                                                <p class="mt-2">Share your referral link to start earning commissions!</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Referral Bonuses -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Referral Earnings History</h5>
+                    </div>
+                    <div class="dashboard-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Referral</th>
+                                        <th>Level</th>
+                                        <th>Transaction</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if referral_bonuses %}
+                                        {% for bonus in referral_bonuses %}
+                                        <tr>
+                                            <td>{{ bonus.created_at|date:"M d, Y H:i" }}</td>
+                                            <td>{{ bonus.referred_user.get_full_name }}</td>
+                                            <td>
+                                                {% if bonus.level == 1 %}
+                                                    <span class="badge bg-primary">Level 1</span>
+                                                {% elif bonus.level == 2 %}
+                                                    <span class="badge bg-info">Level 2</span>
+                                                {% elif bonus.level == 3 %}
+                                                    <span class="badge bg-success">Level 3</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ bonus.transaction_type }}</td>
+                                            <td class="text-success">${{ bonus.amount|floatformat:2 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-coins fa-3x text-muted"></i>
+                                                </div>
+                                                <p class="mb-0">No earnings yet.</p>
+                                                <p class="mt-2">Invite friends to start earning commissions!</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Copy referral link
+        const copyButton = document.getElementById('copy-referral-link');
+        const referralLinkInput = document.getElementById('referral-link');
+        
+        if (copyButton && referralLinkInput) {
+            copyButton.addEventListener('click', function() {
+                referralLinkInput.select();
+                document.execCommand('copy');
+                
+                // Change button text temporarily
+                const originalHTML = copyButton.innerHTML;
+                copyButton.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                
+                setTimeout(() => {
+                    copyButton.innerHTML = originalHTML;
+                }, 2000);
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Reset all dashboard content styles to match standard */
+    .dashboard-content {
+        flex: 1;
+        padding: 20px;
+    }
+    
+    @media (min-width: 992px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+    
+    .dashboard-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .dashboard-card-header {
+        padding: 20px;
+        border-bottom: 1px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .dashboard-card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a2035;
+    }
+    
+    .dashboard-card-body {
+        padding: 20px;
+    }
+    
+    /* Referral specific styles */
+    .referral-tier-card {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .referral-tier-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .referral-tier-header {
+        margin-bottom: 15px;
+    }
+    
+    .referral-tier-header i {
+        font-size: 2rem;
+        color: #6c5ce7;
+        margin-bottom: 10px;
+    }
+    
+    .referral-tier-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    .referral-tier-body h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .referral-tier-body p {
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+    
+    .referral-count {
+        margin-top: 10px;
+    }
+    
+    .referral-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .referral-avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+    }
+    
+    .qr-code-container {
+        max-width: 250px;
+        margin: 0 auto;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .qr-code-image {
+        border: 5px solid white;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .referral-code-display {
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 5px;
+        border-left: 4px solid #6c5ce7;
+    }
+    
+    .referral-code-label {
+        font-weight: 600;
+        color: #1a2035;
+        margin-right: 10px;
+    }
+    
+    .referral-code-value {
+        font-family: monospace;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #6c5ce7;
+        letter-spacing: 1px;
+    }
+</style>
+{% endblock %} 

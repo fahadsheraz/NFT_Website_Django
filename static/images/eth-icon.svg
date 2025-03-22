@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Ethereum</title>
+    <g id="Ethereum" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path d="M11.9979,0 L11.8508,0.5008 L11.8508,16.4042 L11.9979,16.5512 L19.3641,12.1999 L11.9979,0 Z" id="Path" fill="#343434"></path>
+        <path d="M11.9979,0 L4.63158,12.1999 L11.9979,16.5512 L11.9979,8.8554 L11.9979,0 Z" id="Path" fill="#8C8C8C"></path>
+        <path d="M11.9979,17.9392 L11.9139,18.0419 L11.9139,23.6544 L11.9979,23.9999 L19.3697,13.5904 L11.9979,17.9392 Z" id="Path" fill="#3C3C3B"></path>
+        <path d="M11.9979,23.9999 L11.9979,17.9392 L4.63158,13.5904 L11.9979,23.9999 Z" id="Path" fill="#8C8C8C"></path>
+        <path d="M11.9979,16.5512 L19.3641,12.1999 L11.9979,8.8554 L11.9979,16.5512 Z" id="Path" fill="#141414"></path>
+        <path d="M4.63158,12.1999 L11.9979,16.5512 L11.9979,8.8554 L4.63158,12.1999 Z" id="Path" fill="#393939"></path>
+    </g>
+</svg> 

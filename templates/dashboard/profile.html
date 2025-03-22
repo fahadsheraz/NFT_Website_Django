@@ -1,0 +1,662 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - NFTVest{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">My Profile</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-content">
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                    <h4 class="d-none d-lg-block">My Profile</h4>
+                    <div>
+                        <a href="{% url 'dashboard:edit_profile' %}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Overview -->
+            <div class="row mb-4">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <div class="dashboard-card h-100">
+                        <div class="dashboard-card-body text-center">
+                            <div class="profile-avatar-container mb-3">
+                                {% if user.profile.profile_picture %}
+                                    <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.get_full_name }}" class="profile-avatar">
+                                {% else %}
+                                    <div class="profile-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <h4 class="mb-1">{{ user.get_full_name }}</h4>
+                            <p class="text-muted mb-3">@{{ user.username }}</p>
+                            <div class="profile-stats">
+                                <div class="profile-stat-item">
+                                    <span class="stat-value">${{ user.profile.balance|floatformat:2 }}</span>
+                                    <span class="stat-label">Balance</span>
+                                </div>
+                                <div class="profile-stat-item">
+                                    <span class="stat-value">{{ investments_count }}</span>
+                                    <span class="stat-label">Investments</span>
+                                </div>
+                                <div class="profile-stat-item">
+                                    <span class="stat-value">{{ referrals_count }}</span>
+                                    <span class="stat-label">Referrals</span>
+                                </div>
+                            </div>
+                            <div class="profile-actions mt-4">
+                                <a href="{% url 'accounts:deposit' %}" class="btn btn-sm btn-success me-2">
+                                    <i class="fas fa-arrow-down me-1"></i>Deposit
+                                </a>
+                                <a href="{% url 'accounts:withdraw' %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-arrow-up me-1"></i>Withdraw
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-8">
+                    <div class="dashboard-card h-100">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Personal Information</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            <div class="profile-info">
+                                <div class="profile-info-item">
+                                    <span class="info-label">Full Name</span>
+                                    <span class="info-value">{{ user.get_full_name }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Email</span>
+                                    <span class="info-value">{{ user.email }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Phone Number</span>
+                                    <span class="info-value">{{ user.profile.phone_number|default:"Not provided" }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Country</span>
+                                    <span class="info-value">{{ user.profile.country|default:"Not provided" }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">City</span>
+                                    <span class="info-value">{{ user.profile.city|default:"Not provided" }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Address</span>
+                                    <span class="info-value">{{ user.profile.address|default:"Not provided" }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Date Joined</span>
+                                    <span class="info-value">{{ user.date_joined|date:"F d, Y" }}</span>
+                                </div>
+                                <div class="profile-info-item">
+                                    <span class="info-label">Account Status</span>
+                                    <span class="info-value">
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Security -->
+            <div class="dashboard-card mb-4">
+                <div class="dashboard-card-header">
+                    <h5 class="dashboard-card-title">Account Security</h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="security-item">
+                                <div class="security-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="security-content">
+                                    <h6>Password</h6>
+                                    <p>Last changed: {{ user.profile.last_password_change|date:"F d, Y"|default:"Never" }}</p>
+                                    <a href="{% url 'accounts:change_password' %}" class="btn btn-sm btn-outline-primary">Change Password</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="security-item">
+                                <div class="security-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="security-content">
+                                    <h6>Two-Factor Authentication</h6>
+                                    <p>
+                                        Status: 
+                                        {% if user.profile.two_factor_enabled %}
+                                            <span class="badge bg-success">Enabled</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Disabled</span>
+                                        {% endif %}
+                                    </p>
+                                    {% if user.profile.two_factor_enabled %}
+                                        <!-- 2FA functionality not implemented yet -->
+                                        <button class="btn btn-sm btn-outline-danger" disabled>Disable 2FA</button>
+                                    {% else %}
+                                        <!-- 2FA functionality not implemented yet -->
+                                        <button class="btn btn-sm btn-outline-success" disabled>Enable 2FA</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="security-item">
+                                <div class="security-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="security-content">
+                                    <h6>Email Verification</h6>
+                                    <p>
+                                        Status: 
+                                        {% if user.profile.email_verified %}
+                                            <span class="badge bg-success">Verified</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Not Verified</span>
+                                        {% endif %}
+                                    </p>
+                                    {% if not user.profile.email_verified %}
+                                        <!-- Email verification functionality not implemented yet -->
+                                        <button class="btn btn-sm btn-outline-primary" disabled>Resend Verification</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="security-item">
+                                <div class="security-icon">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="security-content">
+                                    <h6>Notification Settings</h6>
+                                    <p>
+                                        Email notifications: 
+                                        {% if user.profile.email_notifications %}
+                                            <span class="badge bg-success">Enabled</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Disabled</span>
+                                        {% endif %}
+                                    </p>
+                                    <!-- Notification settings functionality not implemented yet -->
+                                    <button class="btn btn-sm btn-outline-primary" disabled>Manage Notifications</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KYC Verification -->
+            <div class="dashboard-card mb-4">
+                <div class="dashboard-card-header">
+                    <h5 class="dashboard-card-title">KYC Verification</h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="kyc-status-container">
+                        <div class="kyc-status-icon 
+                            {% if user.profile.kyc_status == 'VERIFIED' %}
+                                verified
+                            {% elif user.profile.kyc_status == 'PENDING' %}
+                                pending
+                            {% elif user.profile.kyc_status == 'REJECTED' %}
+                                rejected
+                            {% else %}
+                                not-submitted
+                            {% endif %}
+                        ">
+                            {% if user.profile.kyc_status == 'VERIFIED' %}
+                                <i class="fas fa-check"></i>
+                            {% elif user.profile.kyc_status == 'PENDING' %}
+                                <i class="fas fa-clock"></i>
+                            {% elif user.profile.kyc_status == 'REJECTED' %}
+                                <i class="fas fa-times"></i>
+                            {% else %}
+                                <i class="fas fa-exclamation"></i>
+                            {% endif %}
+                        </div>
+                        <div class="kyc-status-content">
+                            <h5>
+                                {% if user.profile.kyc_status == 'VERIFIED' %}
+                                    Verification Complete
+                                {% elif user.profile.kyc_status == 'PENDING' %}
+                                    Verification Pending
+                                {% elif user.profile.kyc_status == 'REJECTED' %}
+                                    Verification Rejected
+                                {% else %}
+                                    Verification Required
+                                {% endif %}
+                            </h5>
+                            <p>
+                                {% if user.profile.kyc_status == 'VERIFIED' %}
+                                    Your identity has been verified. You have full access to all platform features.
+                                {% elif user.profile.kyc_status == 'PENDING' %}
+                                    Your verification documents are being reviewed. This process usually takes 1-2 business days.
+                                {% elif user.profile.kyc_status == 'REJECTED' %}
+                                    Your verification was rejected. Please check the reason below and submit new documents.
+                                {% else %}
+                                    To comply with regulations and enhance security, we require identity verification for all users.
+                                {% endif %}
+                            </p>
+                            
+                            {% if user.profile.kyc_status == 'REJECTED' and user.profile.kyc_rejection_reason %}
+                                <div class="alert alert-danger">
+                                    <strong>Rejection Reason:</strong> {{ user.profile.kyc_rejection_reason }}
+                                </div>
+                            {% endif %}
+                            
+                            {% if user.profile.kyc_status != 'VERIFIED' and user.profile.kyc_status != 'PENDING' %}
+                                <!-- KYC verification functionality not implemented yet -->
+                                <button class="btn btn-primary" disabled>
+                                    <i class="fas fa-id-card me-2"></i>Complete Verification
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Connected Wallets -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5 class="dashboard-card-title">Connected Wallets</h5>
+                    <!-- Wallet management functionality not implemented yet -->
+                    <button class="btn btn-sm btn-primary" disabled>
+                        <i class="fas fa-plus me-1"></i>Add Wallet
+                    </button>
+                </div>
+                <div class="dashboard-card-body">
+                    {% if connected_wallets %}
+                        <div class="row">
+                            {% for wallet in connected_wallets %}
+                                <div class="col-md-6 mb-4">
+                                    <div class="wallet-card">
+                                        <div class="wallet-icon">
+                                            {% if wallet.wallet_type == 'BITCOIN' %}
+                                                <i class="fab fa-bitcoin"></i>
+                                            {% elif wallet.wallet_type == 'ETHEREUM' %}
+                                                <i class="fab fa-ethereum"></i>
+                                            {% elif wallet.wallet_type == 'USDT' %}
+                                                <img src="{% static 'images/usdt.svg' %}" alt="USDT" class="crypto-icon">
+                                            {% else %}
+                                                <i class="fas fa-wallet"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="wallet-content">
+                                            <h6>{{ wallet.get_wallet_type_display }}</h6>
+                                            <p class="wallet-address">{{ wallet.address|truncatechars:20 }}</p>
+                                            <div class="wallet-actions">
+                                                <button class="btn btn-sm btn-outline-primary copy-address" data-address="{{ wallet.address }}">
+                                                    <i class="fas fa-copy me-1"></i>Copy
+                                                </button>
+                                                <!-- Wallet removal functionality not implemented yet -->
+                                                <button class="btn btn-sm btn-outline-danger" disabled>
+                                                    <i class="fas fa-trash-alt me-1"></i>Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <div class="mb-3">
+                                <i class="fas fa-wallet fa-3x text-muted"></i>
+                            </div>
+                            <p class="mb-3">You don't have any connected wallets yet.</p>
+                            <!-- Wallet management functionality not implemented yet -->
+                            <button class="btn btn-primary" disabled>
+                                <i class="fas fa-plus me-2"></i>Add Your First Wallet
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    
+    .dashboard-content {
+        flex: 1;
+        padding: 30px;
+        margin-left: 280px;
+        transition: all 0.3s ease;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .dashboard-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        color: #1a2035;
+    }
+    
+    .dashboard-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .dashboard-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .dashboard-card-header {
+        padding: 20px;
+        border-bottom: 1px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .dashboard-card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a2035;
+    }
+    
+    .dashboard-card-body {
+        padding: 20px;
+    }
+    
+    .profile-avatar-container {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        position: relative;
+    }
+    
+    .profile-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .profile-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 3rem;
+        border: 3px solid #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .profile-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 20px;
+        border-top: 1px solid #f1f1f1;
+        padding-top: 20px;
+    }
+    
+    .profile-stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stat-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1a2035;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .profile-info-item {
+        display: flex;
+        border-bottom: 1px solid #f1f1f1;
+        padding-bottom: 10px;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        width: 40%;
+        color: #1a2035;
+    }
+    
+    .info-value {
+        width: 60%;
+    }
+    
+    .security-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 10px;
+        background-color: #f8f9fa;
+        height: 100%;
+    }
+    
+    .security-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.5rem;
+    }
+    
+    .security-content {
+        flex: 1;
+    }
+    
+    .security-content h6 {
+        margin: 0 0 5px;
+        font-weight: 600;
+    }
+    
+    .security-content p {
+        margin-bottom: 10px;
+        color: #6c757d;
+    }
+    
+    .kyc-status-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    .kyc-status-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #fff;
+    }
+    
+    .kyc-status-icon.verified {
+        background: linear-gradient(45deg, #2ecc71, #1abc9c);
+    }
+    
+    .kyc-status-icon.pending {
+        background: linear-gradient(45deg, #f39c12, #f1c40f);
+    }
+    
+    .kyc-status-icon.rejected {
+        background: linear-gradient(45deg, #e74c3c, #c0392b);
+    }
+    
+    .kyc-status-icon.not-submitted {
+        background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+    }
+    
+    .kyc-status-content {
+        flex: 1;
+    }
+    
+    .kyc-status-content h5 {
+        margin: 0 0 10px;
+        font-weight: 600;
+    }
+    
+    .kyc-status-content p {
+        margin-bottom: 15px;
+        color: #6c757d;
+    }
+    
+    .wallet-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 10px;
+        background-color: #f8f9fa;
+        height: 100%;
+    }
+    
+    .wallet-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.5rem;
+    }
+    
+    .wallet-content {
+        flex: 1;
+    }
+    
+    .wallet-content h6 {
+        margin: 0 0 5px;
+        font-weight: 600;
+    }
+    
+    .wallet-address {
+        font-family: monospace;
+        background-color: #e9ecef;
+        padding: 5px 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .wallet-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .crypto-icon {
+        width: 25px;
+        height: 25px;
+    }
+    
+    @media (max-width: 991.98px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Copy wallet address
+        const copyButtons = document.querySelectorAll('.copy-address');
+        
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const address = this.getAttribute('data-address');
+                
+                // Create a temporary input element
+                const tempInput = document.createElement('input');
+                tempInput.value = address;
+                document.body.appendChild(tempInput);
+                
+                // Select and copy the text
+                tempInput.select();
+                document.execCommand('copy');
+                
+                // Remove the temporary element
+                document.body.removeChild(tempInput);
+                
+                // Update button text temporarily
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                }, 2000);
+            });
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - NFTVest{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Edit Profile</h1>
+            <div class="dashboard-actions">
+                <a href="{% url 'dashboard:profile' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Profile
+                </a>
+            </div>
+        </div>
+        
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Edit Profile Form -->
+        <div class="dashboard-card mb-4">
+            <div class="dashboard-card-header">
+                <h5 class="dashboard-card-title">Personal Information</h5>
+            </div>
+            <div class="dashboard-card-body">
+                <form method="post" action="{% url 'dashboard:edit_profile' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-lg-3 text-center">
+                            <div class="profile-avatar-container mb-3">
+                                {% if user.profile.profile_picture %}
+                                    <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.get_full_name }}" class="profile-avatar" id="profile-avatar-preview">
+                                {% else %}
+                                    <div class="profile-avatar-placeholder" id="profile-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <img src="" alt="{{ user.get_full_name }}" class="profile-avatar d-none" id="profile-avatar-preview">
+                                {% endif %}
+                                <div class="profile-avatar-overlay">
+                                    <label for="profile_picture" class="profile-avatar-edit">
+                                        <i class="fas fa-camera"></i>
+                                    </label>
+                                </div>
+                            </div>
+                            <input type="file" name="profile_picture" id="profile_picture" class="d-none" accept="image/*">
+                            <small class="text-muted d-block">Click on the image to change your profile picture</small>
+                            {% if user.profile.profile_picture %}
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" id="remove_picture" name="remove_picture">
+                                <label class="form-check-label" for="remove_picture">
+                                    Remove profile picture
+                                </label>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-lg-9">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="first_name" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="last_name" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user.last_name }}" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" value="{{ user.email }}" readonly>
+                                    <small class="text-muted">Email cannot be changed. Contact support if needed.</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly>
+                                    <small class="text-muted">Username cannot be changed.</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone_number" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{ user.profile.phone_number|default:'' }}">
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ user.profile.date_of_birth|date:'Y-m-d'|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="country" class="form-label">Country</label>
+                            <select class="form-select" id="country" name="country">
+                                <option value="">Select Country</option>
+                                {% for code, name in countries %}
+                                    <option value="{{ code }}" {% if user.profile.country == code %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" value="{{ user.profile.city|default:'' }}">
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <input type="text" class="form-control" id="address" name="address" value="{{ user.profile.address|default:'' }}">
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="3">{{ user.profile.bio|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Notification Preferences -->
+        <div class="dashboard-card mb-4">
+            <div class="dashboard-card-header">
+                <h5 class="dashboard-card-title">Notification Preferences</h5>
+            </div>
+            <div class="dashboard-card-body">
+                <form method="post" action="{% url 'dashboard:update_notifications' %}">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_notifications" name="email_notifications" {% if user.profile.email_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="email_notifications">
+                                    Email Notifications
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Receive important updates and alerts via email</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="investment_notifications" name="investment_notifications" {% if user.profile.investment_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="investment_notifications">
+                                    Investment Updates
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Receive notifications about your investments</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="marketing_notifications" name="marketing_notifications" {% if user.profile.marketing_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="marketing_notifications">
+                                    Marketing Communications
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Receive promotional offers and news</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="security_notifications" name="security_notifications" {% if user.profile.security_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="security_notifications">
+                                    Security Alerts
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Receive notifications about security events</small>
+                        </div>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Preferences
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Change Password -->
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h5 class="dashboard-card-title">Change Password</h5>
+            </div>
+            <div class="dashboard-card-body">
+                <form method="post" action="{% url 'dashboard:change_password' %}" id="password-form">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="current_password" class="form-label">Current Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="current_password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="new_password" name="new_password" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="new_password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength mt-2">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <small class="password-strength-text text-muted">Password strength: Too weak</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm New Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="confirm_password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-match mt-2 d-none">
+                                <small class="text-success">
+                                    <i class="fas fa-check-circle me-1"></i>Passwords match
+                                </small>
+                            </div>
+                            <div class="password-mismatch mt-2 d-none">
+                                <small class="text-danger">
+                                    <i class="fas fa-times-circle me-1"></i>Passwords do not match
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="password-requirements mb-3">
+                        <p class="mb-2"><small>Password must contain:</small></p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <small class="req-length"><i class="fas fa-times-circle me-1"></i>At least 8 characters</small>
+                                    </li>
+                                    <li>
+                                        <small class="req-uppercase"><i class="fas fa-times-circle me-1"></i>At least one uppercase letter</small>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <small class="req-lowercase"><i class="fas fa-times-circle me-1"></i>At least one lowercase letter</small>
+                                    </li>
+                                    <li>
+                                        <small class="req-number"><i class="fas fa-times-circle me-1"></i>At least one number</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary" id="change-password-btn" disabled>
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    
+    .dashboard-content {
+        flex: 1;
+        padding: 30px;
+        margin-left: 280px;
+        transition: all 0.3s ease;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .dashboard-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        color: #1a2035;
+    }
+    
+    .dashboard-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .dashboard-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .dashboard-card-header {
+        padding: 20px;
+        border-bottom: 1px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .dashboard-card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a2035;
+    }
+    
+    .dashboard-card-body {
+        padding: 20px;
+    }
+    
+    .profile-avatar-container {
+        width: 150px;
+        height: 150px;
+        margin: 0 auto;
+        position: relative;
+    }
+    
+    .profile-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .profile-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 3rem;
+        border: 3px solid #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .profile-avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .profile-avatar-container:hover .profile-avatar-overlay {
+        opacity: 1;
+    }
+    
+    .profile-avatar-edit {
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c5ce7;
+        cursor: pointer;
+    }
+    
+    .password-strength .progress {
+        height: 5px;
+    }
+    
+    .password-strength .progress-bar.weak {
+        background-color: #dc3545;
+    }
+    
+    .password-strength .progress-bar.medium {
+        background-color: #ffc107;
+    }
+    
+    .password-strength .progress-bar.strong {
+        background-color: #28a745;
+    }
+    
+    .password-requirements small i.fa-check-circle {
+        color: #28a745;
+    }
+    
+    .password-requirements small i.fa-times-circle {
+        color: #dc3545;
+    }
+    
+    @media (max-width: 991.98px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Profile picture preview
+        const profilePicture = document.getElementById('profile_picture');
+        const profileAvatarPreview = document.getElementById('profile-avatar-preview');
+        const profileAvatarPlaceholder = document.getElementById('profile-avatar-placeholder');
+        const profileAvatarContainer = document.querySelector('.profile-avatar-container');
+        const removePicture = document.getElementById('remove_picture');
+        
+        profileAvatarContainer.addEventListener('click', function() {
+            profilePicture.click();
+        });
+        
+        profilePicture.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    profileAvatarPreview.src = e.target.result;
+                    profileAvatarPreview.classList.remove('d-none');
+                    if (profileAvatarPlaceholder) {
+                        profileAvatarPlaceholder.classList.add('d-none');
+                    }
+                    
+                    if (removePicture) {
+                        removePicture.checked = false;
+                    }
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        if (removePicture) {
+            removePicture.addEventListener('change', function() {
+                if (this.checked) {
+                    profileAvatarPreview.classList.add('d-none');
+                    if (profileAvatarPlaceholder) {
+                        profileAvatarPlaceholder.classList.remove('d-none');
+                    } else {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'profile-avatar-placeholder';
+                        placeholder.id = 'profile-avatar-placeholder';
+                        placeholder.innerHTML = '<i class="fas fa-user"></i>';
+                        profileAvatarContainer.prepend(placeholder);
+                    }
+                } else {
+                    if (profileAvatarPreview.src) {
+                        profileAvatarPreview.classList.remove('d-none');
+                        if (profileAvatarPlaceholder) {
+                            profileAvatarPlaceholder.classList.add('d-none');
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Toggle password visibility
+        const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+        
+        togglePasswordButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const passwordInput = document.getElementById(targetId);
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                } else {
+                    passwordInput.type = 'password';
+                    this.innerHTML = '<i class="fas fa-eye"></i>';
+                }
+            });
+        });
+        
+        // Password strength checker
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const currentPassword = document.getElementById('current_password');
+        const passwordStrengthBar = document.querySelector('.password-strength .progress-bar');
+        const passwordStrengthText = document.querySelector('.password-strength-text');
+        const passwordMatch = document.querySelector('.password-match');
+        const passwordMismatch = document.querySelector('.password-mismatch');
+        const changePasswordBtn = document.getElementById('change-password-btn');
+        
+        // Password requirements
+        const reqLength = document.querySelector('.req-length');
+        const reqUppercase = document.querySelector('.req-uppercase');
+        const reqLowercase = document.querySelector('.req-lowercase');
+        const reqNumber = document.querySelector('.req-number');
+        
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            
+            // Check length
+            if (password.length >= 8) {
+                strength += 25;
+                reqLength.innerHTML = '<i class="fas fa-check-circle me-1"></i>At least 8 characters';
+            } else {
+                reqLength.innerHTML = '<i class="fas fa-times-circle me-1"></i>At least 8 characters';
+            }
+            
+            // Check uppercase
+            if (/[A-Z]/.test(password)) {
+                strength += 25;
+                reqUppercase.innerHTML = '<i class="fas fa-check-circle me-1"></i>At least one uppercase letter';
+            } else {
+                reqUppercase.innerHTML = '<i class="fas fa-times-circle me-1"></i>At least one uppercase letter';
+            }
+            
+            // Check lowercase
+            if (/[a-z]/.test(password)) {
+                strength += 25;
+                reqLowercase.innerHTML = '<i class="fas fa-check-circle me-1"></i>At least one lowercase letter';
+            } else {
+                reqLowercase.innerHTML = '<i class="fas fa-times-circle me-1"></i>At least one lowercase letter';
+            }
+            
+            // Check numbers
+            if (/[0-9]/.test(password)) {
+                strength += 25;
+                reqNumber.innerHTML = '<i class="fas fa-check-circle me-1"></i>At least one number';
+            } else {
+                reqNumber.innerHTML = '<i class="fas fa-times-circle me-1"></i>At least one number';
+            }
+            
+            return strength;
+        }
+        
+        function updatePasswordStrength() {
+            const password = newPassword.value;
+            const strength = checkPasswordStrength(password);
+            
+            passwordStrengthBar.style.width = strength + '%';
+            passwordStrengthBar.setAttribute('aria-valuenow', strength);
+            
+            if (strength < 50) {
+                passwordStrengthBar.className = 'progress-bar weak';
+                passwordStrengthText.textContent = 'Password strength: Weak';
+            } else if (strength < 100) {
+                passwordStrengthBar.className = 'progress-bar medium';
+                passwordStrengthText.textContent = 'Password strength: Medium';
+            } else {
+                passwordStrengthBar.className = 'progress-bar strong';
+                passwordStrengthText.textContent = 'Password strength: Strong';
+            }
+        }
+        
+        function checkPasswordMatch() {
+            if (confirmPassword.value === '') {
+                passwordMatch.classList.add('d-none');
+                passwordMismatch.classList.add('d-none');
+                return;
+            }
+            
+            if (newPassword.value === confirmPassword.value) {
+                passwordMatch.classList.remove('d-none');
+                passwordMismatch.classList.add('d-none');
+            } else {
+                passwordMatch.classList.add('d-none');
+                passwordMismatch.classList.remove('d-none');
+            }
+        }
+        
+        function validatePasswordForm() {
+            const isCurrentPasswordFilled = currentPassword.value.length > 0;
+            const isNewPasswordStrong = checkPasswordStrength(newPassword.value) >= 75;
+            const doPasswordsMatch = newPassword.value === confirmPassword.value && newPassword.value.length > 0;
+            
+            changePasswordBtn.disabled = !(isCurrentPasswordFilled && isNewPasswordStrong && doPasswordsMatch);
+        }
+        
+        newPassword.addEventListener('input', function() {
+            updatePasswordStrength();
+            checkPasswordMatch();
+            validatePasswordForm();
+        });
+        
+        confirmPassword.addEventListener('input', function() {
+            checkPasswordMatch();
+            validatePasswordForm();
+        });
+        
+        currentPassword.addEventListener('input', validatePasswordForm);
+    });
+</script>
+{% endblock %} 

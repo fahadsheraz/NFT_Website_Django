@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NFT Marketplace - Buy, Sell, and Trade Digital Assets{% endblock %}
+
+{% block content %}
+<div class="marketplace-container py-5">
+    <div class="container">
+        <!-- Header Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3">NFT <span class="gradient-text">Marketplace</span></h1>
+            <p class="lead text-muted mb-4">Discover, collect, and trade extraordinary NFTs</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                <a href="{% url 'marketplace:create_nft' %}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Create NFT
+                </a>
+                {% endif %}
+                <a href="{% url 'marketplace:my_nfts' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-images me-2"></i>My Collection
+                </a>
+                {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+                    <i class="fas fa-user-plus me-2"></i>Register to Browse
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-lg-3 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category">
+                                <option value="">All Categories</option>
+                                <option value="art">Art</option>
+                                <option value="collectibles">Collectibles</option>
+                                <option value="music">Music</option>
+                                <option value="photography">Photography</option>
+                                <option value="sports">Sports</option>
+                                <option value="virtual-worlds">Virtual Worlds</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="price-range" class="form-label">Price Range</label>
+                            <select class="form-select" id="price-range">
+                                <option value="">All Prices</option>
+                                <option value="0-1">Under 1 ETH</option>
+                                <option value="1-5">1 - 5 ETH</option>
+                                <option value="5-10">5 - 10 ETH</option>
+                                <option value="10+">Over 10 ETH</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="sort-by" class="form-label">Sort By</label>
+                            <select class="form-select" id="sort-by">
+                                <option value="newest">Newest</option>
+                                <option value="oldest">Oldest</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="popular">Most Popular</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="search" class="form-label">Search</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="search" placeholder="Search NFTs...">
+                                <button class="btn btn-primary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured NFTs -->
+        <div class="featured-nfts mb-5">
+            <h2 class="fw-bold mb-4">Featured <span class="gradient-text">NFTs</span></h2>
+            <div class="row g-4">
+                {% for nft in featured_nfts %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="nft-card animate-fade-in">
+                        <div class="nft-img-container">
+                            <img src="{{ nft.image.url }}" alt="{{ nft.name }}" class="nft-img">
+                            <div class="nft-badge">Featured</div>
+                        </div>
+                        <div class="nft-content">
+                            <h5 class="nft-title">{{ nft.name }}</h5>
+                            <div class="nft-creator mb-3">
+                                <img src="{% if nft.creator.profile.profile_picture %}{{ nft.creator.profile.profile_picture.url }}{% else %}{% static 'images/user-placeholder.svg' %}{% endif %}" alt="{{ nft.creator.username }}">
+                                <span>{{ nft.creator.username }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="nft-price">
+                                    <img src="{% static 'images/eth-icon.svg' %}" alt="ETH">
+                                    <span>{{ nft.price }}</span>
+                                </div>
+                                <small class="text-muted">{{ nft.created_at|timesince }} ago</small>
+                            </div>
+                            <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-outline-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle me-2"></i> No featured NFTs available at the moment.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- All NFTs -->
+        <div class="all-nfts">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">All <span class="gradient-text">NFTs</span></h2>
+                <div class="view-toggle">
+                    <button class="btn btn-sm btn-outline-primary active" id="grid-view-btn">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" id="list-view-btn">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="row g-4" id="nft-grid">
+                {% for nft in nfts %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="nft-card animate-fade-in">
+                        <div class="nft-img-container">
+                            <img src="{{ nft.image.url }}" alt="{{ nft.name }}" class="nft-img">
+                            {% if nft.is_for_sale %}
+                            <div class="nft-badge">For Sale</div>
+                            {% endif %}
+                        </div>
+                        <div class="nft-content">
+                            <h5 class="nft-title">{{ nft.name }}</h5>
+                            <div class="nft-creator mb-3">
+                                <img src="{% if nft.creator.profile.profile_picture %}{{ nft.creator.profile.profile_picture.url }}{% else %}{% static 'images/user-placeholder.svg' %}{% endif %}" alt="{{ nft.creator.username }}">
+                                <span>{{ nft.creator.username }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="nft-price">
+                                    <img src="{% static 'images/eth-icon.svg' %}" alt="ETH">
+                                    <span>{{ nft.price }}</span>
+                                </div>
+                                <small class="text-muted">{{ nft.created_at|timesince }} ago</small>
+                            </div>
+                            <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-outline-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle me-2"></i> No NFTs available at the moment.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if nfts.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if nfts.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ nfts.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&laquo;</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in nfts.paginator.page_range %}
+                        {% if nfts.number == i %}
+                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if nfts.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ nfts.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&raquo;</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Grid/List view toggle
+        const gridViewBtn = document.getElementById('grid-view-btn');
+        const listViewBtn = document.getElementById('list-view-btn');
+        const nftGrid = document.getElementById('nft-grid');
+        
+        if (gridViewBtn && listViewBtn && nftGrid) {
+            gridViewBtn.addEventListener('click', function() {
+                nftGrid.classList.remove('list-view');
+                gridViewBtn.classList.add('active');
+                listViewBtn.classList.remove('active');
+            });
+            
+            listViewBtn.addEventListener('click', function() {
+                nftGrid.classList.add('list-view');
+                listViewBtn.classList.add('active');
+                gridViewBtn.classList.remove('active');
+            });
+        }
+        
+        // Filter functionality
+        const categorySelect = document.getElementById('category');
+        const priceRangeSelect = document.getElementById('price-range');
+        const sortBySelect = document.getElementById('sort-by');
+        const searchInput = document.getElementById('search');
+        
+        if (categorySelect && priceRangeSelect && sortBySelect && searchInput) {
+            // Apply filters when changed
+            [categorySelect, priceRangeSelect, sortBySelect].forEach(select => {
+                select.addEventListener('change', applyFilters);
+            });
+            
+            // Search on enter key
+            searchInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            function applyFilters() {
+                // In a real application, this would send an AJAX request or redirect with query parameters
+                console.log('Filters applied:', {
+                    category: categorySelect.value,
+                    priceRange: priceRangeSelect.value,
+                    sortBy: sortBySelect.value,
+                    search: searchInput.value
+                });
+                
+                // For demo purposes, we'll just show a message
+                alert('Filters applied! In a real application, this would filter the NFTs.');
+            }
+        }
+    });
+</script>
+{% endblock %} 

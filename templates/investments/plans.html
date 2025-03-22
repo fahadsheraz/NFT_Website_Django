@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NFT Investment Plans - Secure Your Digital Future{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<style>
+    .plan-comparison {
+        margin-top: 50px;
+        overflow-x: auto;
+    }
+    
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .comparison-table th {
+        background: var(--gradient-primary);
+        color: white;
+        font-weight: 600;
+    }
+    
+    .comparison-table tr:nth-child(even) {
+        background-color: rgba(108, 92, 231, 0.05);
+    }
+    
+    .comparison-table td:first-child {
+        text-align: left;
+        font-weight: 500;
+    }
+    
+    .check-icon {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+    }
+    
+    .cross-icon {
+        color: #ccc;
+        font-size: 1.2rem;
+    }
+    
+    .roi-calculator {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--box-shadow);
+        margin-top: 50px;
+    }
+    
+    .calculator-result {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 20px;
+        border-radius: var(--border-radius);
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .result-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 10px 0;
+    }
+    
+    .faq-toggle {
+        cursor: pointer;
+    }
+    
+    .faq-answer {
+        padding: 15px;
+        background-color: rgba(108, 92, 231, 0.05);
+        border-radius: 0 0 var(--border-radius) var(--border-radius);
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="investment-plans">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>NFT <span class="gradient-text">Investment Plans</span></h2>
+            <p>Choose the perfect investment plan to grow your digital asset portfolio</p>
+        </div>
+        
+        <div class="row">
+            <!-- Basic Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card animate-fade-in">
+                    <div class="plan-header">
+                        <h3>Starter Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">5-8%</span>
+                            <span class="duration">Monthly ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 0.5 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Access to Common NFT Collections</li>
+                            <li><i class="fas fa-check-circle"></i> Monthly Dividend Payments</li>
+                            <li><i class="fas fa-check-circle"></i> Basic Market Analysis</li>
+                            <li><i class="fas fa-times-circle"></i> Premium NFT Access</li>
+                            <li><i class="fas fa-times-circle"></i> Dedicated Account Manager</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-block">Get Started</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Premium Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card featured animate-fade-in">
+                    <div class="plan-badge">Most Popular</div>
+                    <div class="plan-header">
+                        <h3>Growth Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">8-12%</span>
+                            <span class="duration">Monthly ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 2 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Access to Rare NFT Collections</li>
+                            <li><i class="fas fa-check-circle"></i> Bi-weekly Dividend Payments</li>
+                            <li><i class="fas fa-check-circle"></i> Advanced Market Analysis</li>
+                            <li><i class="fas fa-check-circle"></i> Premium NFT Access</li>
+                            <li><i class="fas fa-times-circle"></i> Dedicated Account Manager</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-block">Get Started</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Premium Plus Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card animate-fade-in">
+                    <div class="plan-header">
+                        <h3>Elite Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">12-18%</span>
+                            <span class="duration">Monthly ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 5 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Access to Exclusive NFT Collections</li>
+                            <li><i class="fas fa-check-circle"></i> Weekly Dividend Payments</li>
+                            <li><i class="fas fa-check-circle"></i> Premium Market Analysis</li>
+                            <li><i class="fas fa-check-circle"></i> Premium NFT Access</li>
+                            <li><i class="fas fa-check-circle"></i> Dedicated Account Manager</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-block">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Plan Comparison -->
+        <div class="plan-comparison">
+            <div class="section-header text-center">
+                <h2>Plan <span class="gradient-text">Comparison</span></h2>
+                <p>Compare our investment plans to find the perfect fit for your investment goals</p>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Features</th>
+                            <th>Starter Plan</th>
+                            <th>Growth Plan</th>
+                            <th>Elite Plan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Minimum Investment</td>
+                            <td>0.5 ETH</td>
+                            <td>2 ETH</td>
+                            <td>5 ETH</td>
+                        </tr>
+                        <tr>
+                            <td>Monthly ROI</td>
+                            <td>5-8%</td>
+                            <td>8-12%</td>
+                            <td>12-18%</td>
+                        </tr>
+                        <tr>
+                            <td>Dividend Payments</td>
+                            <td>Monthly</td>
+                            <td>Bi-weekly</td>
+                            <td>Weekly</td>
+                        </tr>
+                        <tr>
+                            <td>NFT Collection Access</td>
+                            <td>Common</td>
+                            <td>Rare</td>
+                            <td>Exclusive</td>
+                        </tr>
+                        <tr>
+                            <td>Market Analysis</td>
+                            <td>Basic</td>
+                            <td>Advanced</td>
+                            <td>Premium</td>
+                        </tr>
+                        <tr>
+                            <td>Premium NFT Access</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Dedicated Account Manager</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Early Access to New NFTs</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Portfolio Rebalancing</td>
+                            <td>Quarterly</td>
+                            <td>Monthly</td>
+                            <td>Weekly</td>
+                        </tr>
+                        <tr>
+                            <td>Withdrawal Fee</td>
+                            <td>2%</td>
+                            <td>1%</td>
+                            <td>0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ROI Calculator -->
+        <div class="roi-calculator">
+            <div class="section-header text-center">
+                <h2>ROI <span class="gradient-text">Calculator</span></h2>
+                <p>Calculate your potential returns based on your investment amount and plan</p>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="form-group">
+                        <label for="investment-amount">Investment Amount (ETH)</label>
+                        <input type="number" id="investment-amount" class="form-control" min="0.5" step="0.1" value="1">
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="form-group">
+                        <label for="investment-plan">Investment Plan</label>
+                        <select id="investment-plan" class="form-control">
+                            <option value="starter">Starter Plan (5-8% Monthly)</option>
+                            <option value="growth" selected>Growth Plan (8-12% Monthly)</option>
+                            <option value="elite">Elite Plan (12-18% Monthly)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="form-group">
+                        <label for="investment-period">Investment Period (Months)</label>
+                        <input type="number" id="investment-period" class="form-control" min="1" max="60" value="12">
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="form-group">
+                        <label for="compound-interest">Compound Interest</label>
+                        <select id="compound-interest" class="form-control">
+                            <option value="no">No (Withdraw Profits)</option>
+                            <option value="yes" selected>Yes (Reinvest Profits)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12 text-center">
+                    <button id="calculate-roi" class="btn btn-primary btn-lg">Calculate ROI</button>
+                </div>
+            </div>
+            
+            <div class="calculator-result" id="roi-result">
+                <h4>Estimated Returns After <span id="period-display">12</span> Months</h4>
+                <div class="result-value">
+                    <span id="roi-value">2.52</span> ETH
+                </div>
+                <p>Total Profit: <span id="profit-value">1.52</span> ETH (<span id="roi-percentage">152</span>%)</p>
+            </div>
+        </div>
+        
+        <!-- Investment FAQs -->
+        <div class="investment-faqs mt-5">
+            <div class="section-header text-center">
+                <h2>Investment <span class="gradient-text">FAQs</span></h2>
+                <p>Common questions about our NFT investment plans</p>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header faq-toggle" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            <h5 class="mb-0">How do NFT investments work?</h5>
+                        </div>
+                        <div id="faq1" class="collapse show">
+                            <div class="faq-answer">
+                                <p>Our NFT investment plans work by pooling resources to acquire high-value NFTs with growth potential. We leverage market expertise to buy, hold, and sell NFTs at optimal times, distributing profits to investors based on their plan tier and investment amount.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header faq-toggle" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            <h5 class="mb-0">What is the minimum investment period?</h5>
+                        </div>
+                        <div id="faq2" class="collapse">
+                            <div class="faq-answer">
+                                <p>The minimum investment period is 3 months for all plans. Early withdrawals are possible but subject to a fee depending on your plan tier. We recommend a minimum 12-month investment horizon for optimal returns.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header faq-toggle" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            <h5 class="mb-0">How are returns calculated and distributed?</h5>
+                        </div>
+                        <div id="faq3" class="collapse">
+                            <div class="faq-answer">
+                                <p>Returns are calculated based on the performance of our NFT portfolio. Profits from NFT sales, royalties, and staking rewards are distributed according to your plan's schedule (weekly, bi-weekly, or monthly). You can choose to withdraw profits or reinvest them for compound growth.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header faq-toggle" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            <h5 class="mb-0">What risks are involved with NFT investments?</h5>
+                        </div>
+                        <div id="faq4" class="collapse">
+                            <div class="faq-answer">
+                                <p>NFT investments carry market volatility risks, liquidity risks, and regulatory uncertainties. While we implement risk management strategies, returns are not guaranteed. We recommend diversifying your investment portfolio and only investing funds you can afford to hold long-term.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content text-center">
+            <h2>Ready to Start Your NFT Investment Journey?</h2>
+            <p>Join thousands of investors already growing their digital asset portfolio with NFTVest</p>
+            <div class="cta-buttons">
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg">Create Account</a>
+                <a href="#" class="btn btn-outline-light btn-lg">Contact Support</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the calculator
+        const calculateBtn = document.getElementById('calculate-roi');
+        const investmentAmount = document.getElementById('investment-amount');
+        const investmentPlan = document.getElementById('investment-plan');
+        const investmentPeriod = document.getElementById('investment-period');
+        const compoundInterest = document.getElementById('compound-interest');
+        const roiValue = document.getElementById('roi-value');
+        const profitValue = document.getElementById('profit-value');
+        const roiPercentage = document.getElementById('roi-percentage');
+        const periodDisplay = document.getElementById('period-display');
+        
+        // Set initial values
+        calculateROI();
+        
+        // Add event listeners
+        calculateBtn.addEventListener('click', calculateROI);
+        investmentPeriod.addEventListener('input', function() {
+            periodDisplay.textContent = this.value;
+        });
+        
+        // Calculate ROI function
+        function calculateROI() {
+            const amount = parseFloat(investmentAmount.value);
+            const period = parseInt(investmentPeriod.value);
+            const isCompound = compoundInterest.value === 'yes';
+            let monthlyRate;
+            
+            // Set monthly rate based on plan
+            switch(investmentPlan.value) {
+                case 'starter':
+                    monthlyRate = 0.065; // Average of 5-8%
+                    break;
+                case 'growth':
+                    monthlyRate = 0.10; // Average of 8-12%
+                    break;
+                case 'elite':
+                    monthlyRate = 0.15; // Average of 12-18%
+                    break;
+                default:
+                    monthlyRate = 0.10;
+            }
+            
+            let finalAmount;
+            
+            // Calculate based on compound or simple interest
+            if (isCompound) {
+                finalAmount = amount * Math.pow(1 + monthlyRate, period);
+            } else {
+                finalAmount = amount + (amount * monthlyRate * period);
+            }
+            
+            const profit = finalAmount - amount;
+            const roiPercent = (profit / amount) * 100;
+            
+            // Update the UI
+            roiValue.textContent = finalAmount.toFixed(2);
+            profitValue.textContent = profit.toFixed(2);
+            roiPercentage.textContent = roiPercent.toFixed(0);
+            periodDisplay.textContent = period;
+        }
+        
+        // FAQ toggle functionality
+        const faqToggles = document.querySelectorAll('.faq-toggle');
+        
+        faqToggles.forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const target = this.getAttribute('data-bs-target');
+                const collapse = document.querySelector(target);
+                
+                // Close all other FAQs
+                document.querySelectorAll('.collapse.show').forEach(item => {
+                    if (item.id !== collapse.id) {
+                        item.classList.remove('show');
+                    }
+                });
+                
+                // Toggle current FAQ
+                collapse.classList.toggle('show');
+            });
+        });
+    });
+</script>
+{% endblock %} 

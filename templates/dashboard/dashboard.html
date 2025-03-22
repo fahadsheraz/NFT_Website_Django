@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">Dashboard</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    <!-- Include the sidebar -->
+    {% include 'dashboard/sidebar.html' %}
+    
+    <!-- Main content area -->
+    <div class="dashboard-main">
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="d-none d-lg-block">Dashboard</h4>
+                    </div>
+                </div>
+                
+                {% if not user.profile.is_kyc_verified %}
+                <div class="alert alert-warning kyc-alert" role="alert">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-circle fa-2x"></i>
+                        </div>
+                        <div class="col">
+                            <h5 class="mb-1">KYC Verification Required</h5>
+                            <p class="mb-0">Complete your KYC verification to unlock all platform features and higher transaction limits.</p>
+                        </div>
+                        <div class="col-md-auto mt-3 mt-md-0">
+                            <a href="{% url 'dashboard:kyc_verification' %}" class="btn btn-primary">Verify Now</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Stats Cards -->
+                <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stats-card">
+                            <div class="stats-card-body">
+                                <div class="stats-icon bg-primary">
+                                    <i class="fas fa-wallet"></i>
+                                </div>
+                                <div class="stats-info">
+                                    <h5 class="stats-label">Wallet Balance</h5>
+                                    <h3 class="stats-value">${{ user.wallet.balance|floatformat:2 }}</h3>
+                                </div>
+                            </div>
+                            <div class="stats-footer">
+                                <a href="{% url 'accounts:deposit' %}" class="btn btn-sm btn-outline-primary mr-2">Deposit</a>
+                                <a href="{% url 'accounts:withdraw' %}" class="btn btn-sm btn-outline-secondary">Withdraw</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stats-card">
+                            <div class="stats-card-body">
+                                <div class="stats-icon bg-success">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="stats-info">
+                                    <h5 class="stats-label">Total Earnings</h5>
+                                    <h3 class="stats-value">${{ total_earnings|default:'0.00' }}</h3>
+                                </div>
+                            </div>
+                            <div class="stats-footer">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-up"></i> {{ earnings_percent|default:'0' }}% increase
+                                </span>
+                                <small class="text-muted ml-2">vs. last month</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stats-card">
+                            <div class="stats-card-body">
+                                <div class="stats-icon bg-info">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <div class="stats-info">
+                                    <h5 class="stats-label">Active Investments</h5>
+                                    <h3 class="stats-value">{{ active_investments_count|default:'0' }}</h3>
+                                </div>
+                            </div>
+                            <div class="stats-footer">
+                                <span class="text-muted">
+                                    Total value: ${{ active_investments_value|default:'0.00' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stats-card">
+                            <div class="stats-card-body">
+                                <div class="stats-icon bg-warning">
+                                    <i class="fas fa-user-friends"></i>
+                                </div>
+                                <div class="stats-info">
+                                    <h5 class="stats-label">Referrals</h5>
+                                    <h3 class="stats-value">{{ referral_count|default:'0' }}</h3>
+                                </div>
+                            </div>
+                            <div class="stats-footer">
+                                <span class="text-muted">
+                                    Earned: ${{ referral_earnings|default:'0.00' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stats-card">
+                            <div class="stats-card-body">
+                                <div class="stats-icon bg-danger">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                                <div class="stats-info">
+                                    <h5 class="stats-label">Daily Profit</h5>
+                                    <h3 class="stats-value">${{ total_daily_earnings|floatformat:2|default:'0.00' }}</h3>
+                                </div>
+                            </div>
+                            <div class="stats-footer">
+                                <span class="text-success">
+                                    <i class="fas fa-calculator"></i> From NFT investments
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Investment and Activity sections -->
+                <div class="row">
+                    <!-- Investments Section -->
+                    <div class="col-lg-8">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <h5 class="content-card-title">Recent Investments</h5>
+                                <a href="{% url 'investments:my_investments' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="content-card-body">
+                                {% if recent_investments %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Plan</th>
+                                                <th>Amount</th>
+                                                <th>Return</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for investment in recent_investments %}
+                                            <tr>
+                                                <td>{{ investment.plan.name }}</td>
+                                                <td>${{ investment.amount }}</td>
+                                                <td>${{ investment.expected_return }}</td>
+                                                <td>
+                                                    <span class="badge badge-{{ investment.status_color }}">{{ investment.status }}</span>
+                                                </td>
+                                                <td>
+                                                    <a href="{% url 'investments:investment_detail' investment.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="empty-state text-center py-5">
+                                    <div class="empty-state-icon mb-3">
+                                        <i class="fas fa-project-diagram fa-4x text-muted"></i>
+                                    </div>
+                                    <h5>No Active Investments</h5>
+                                    <p class="text-muted">You don't have any investments yet. Start investing to grow your portfolio.</p>
+                                    <a href="{% url 'investments:plans' %}" class="btn btn-primary mt-3">
+                                        <i class="fas fa-plus-circle mr-2"></i>Invest Now
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Activity Section -->
+                    <div class="col-lg-4">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <h5 class="content-card-title">Recent Activity</h5>
+                                <a href="{% url 'accounts:transactions' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="content-card-body p-0">
+                                {% if recent_transactions %}
+                                <div class="activity-list">
+                                    {% for transaction in recent_transactions %}
+                                    <div class="activity-item">
+                                        <div class="activity-icon bg-{{ transaction.type_color }}">
+                                            <i class="fas {{ transaction.type_icon }}"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <h6 class="activity-title">{{ transaction.get_transaction_type_display }}</h6>
+                                            <p class="activity-text">{{ transaction.description }}</p>
+                                            <small class="activity-time">{{ transaction.created_at|date:"M d, Y" }}</small>
+                                        </div>
+                                        <div class="activity-amount {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'PROFIT' %}text-success{% elif transaction.transaction_type == 'WITHDRAWAL' or transaction.transaction_type == 'INVESTMENT' %}text-danger{% else %}text-primary{% endif %}">
+                                            {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'PROFIT' or transaction.transaction_type == 'REFERRAL' %}+{% elif transaction.transaction_type == 'WITHDRAWAL' or transaction.transaction_type == 'INVESTMENT' %}-{% endif %}${{ transaction.amount|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="empty-state text-center py-5">
+                                    <div class="empty-state-icon mb-3">
+                                        <i class="fas fa-history fa-4x text-muted"></i>
+                                    </div>
+                                    <h5>No Recent Activity</h5>
+                                    <p class="text-muted">Your recent transactions will appear here</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NFT Investments Section -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <h5 class="content-card-title">My NFT Investments</h5>
+                                <a href="{% url 'marketplace:my_nfts' %}" class="btn btn-sm btn-outline-primary">View All NFTs</a>
+                            </div>
+                            <div class="content-card-body">
+                                {% if owned_nfts %}
+                                <div class="row">
+                                    {% for nft in owned_nfts %}
+                                    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+                                        <div class="nft-card">
+                                            <div class="nft-card-img">
+                                                <img src="/media/{{ nft.image }}" alt="{{ nft.name }}">
+                                                <span class="nft-status badge bg-success">Owned</span>
+                                            </div>
+                                            <div class="nft-card-body">
+                                                <h5 class="nft-name">{{ nft.name }}</h5>
+                                                <div class="nft-info d-flex justify-content-between">
+                                                    <div>
+                                                        <span class="price-label">Value</span>
+                                                        <span class="price-value">${{ nft.price }}</span>
+                                                    </div>
+                                                    <div>
+                                                        <span class="price-label">Daily Profit</span>
+                                                        <span class="price-value text-success">${{ nft.daily_profit|default:nft.price|floatformat:2|default:'0.00' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-grid mt-3">
+                                                    <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-primary">View Details</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="empty-state text-center py-5">
+                                    <div class="empty-state-icon mb-3">
+                                        <i class="fas fa-cubes fa-4x text-muted"></i>
+                                    </div>
+                                    <h5>No NFT Investments</h5>
+                                    <p class="text-muted">You don't own any NFTs yet. Explore the marketplace to discover and buy NFTs.</p>
+                                    <a href="{% url 'marketplace:home' %}" class="btn btn-primary mt-3">
+                                        <i class="fas fa-store me-2"></i>Browse Marketplace
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NFT Section -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <h5 class="content-card-title">Featured NFTs</h5>
+                                <a href="{% url 'marketplace:home' %}" class="btn btn-sm btn-outline-primary">Explore Market</a>
+                            </div>
+                            <div class="content-card-body">
+                                {% if featured_nfts %}
+                                <div class="row">
+                                    {% for nft in featured_nfts %}
+                                    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+                                        <div class="nft-card">
+                                            <div class="nft-card-img">
+                                                <img src="/media/{{ nft.image }}" alt="{{ nft.name }}">
+                                                {% if nft.is_for_sale %}
+                                                <span class="nft-status badge badge-success">For Sale</span>
+                                                {% else %}
+                                                <span class="nft-status badge badge-secondary">Not for Sale</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="nft-card-body">
+                                                <h5 class="nft-name">{{ nft.name }}</h5>
+                                                <p class="nft-collection">{{ nft.collection.name }}</p>
+                                                <div class="nft-price">
+                                                    <span class="price-label">Price</span>
+                                                    <span class="price-value">${{ nft.price }}</span>
+                                                </div>
+                                                <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-primary btn-block mt-3">View Details</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="empty-state text-center py-5">
+                                    <div class="empty-state-icon mb-3">
+                                        <i class="fas fa-images fa-4x text-muted"></i>
+                                    </div>
+                                    <h5>No Featured NFTs</h5>
+                                    <p class="text-muted">Explore the marketplace to discover unique NFTs</p>
+                                    <a href="{% url 'marketplace:home' %}" class="btn btn-primary mt-3">
+                                        <i class="fas fa-store mr-2"></i>Explore Marketplace
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mobile sidebar toggle functionality is in sidebar.html
+</script>
+{% endblock %} 

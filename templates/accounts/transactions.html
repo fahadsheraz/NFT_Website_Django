@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Transaction History - NFT Investment Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    .transaction-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+    .transaction-deposit { background-color: rgba(52, 195, 143, 0.2); color: #34c38f; }
+    .transaction-withdrawal { background-color: rgba(241, 85, 108, 0.2); color: #f1556c; }
+    .transaction-investment { background-color: rgba(50, 58, 70, 0.2); color: #323a46; }
+    .transaction-profit { background-color: rgba(241, 180, 76, 0.2); color: #f1b44c; }
+    .transaction-referral { background-color: rgba(59, 125, 221, 0.2); color: #3b7ddd; }
+    
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .status-pending { background-color: rgba(241, 180, 76, 0.2); color: #f1b44c; }
+    .status-completed { background-color: rgba(52, 195, 143, 0.2); color: #34c38f; }
+    .status-failed { background-color: rgba(241, 85, 108, 0.2); color: #f1556c; }
+    .status-cancelled { background-color: rgba(50, 58, 70, 0.2); color: #323a46; }
+    
+    .transaction-card {
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+    }
+    
+    .transaction-filter .btn {
+        margin-right: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: #adb5bd;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">Transaction History</h5>
+        </div>
+    </div>
+</header>
+
+<!-- Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    {% include 'dashboard/sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="d-none d-lg-block">Transaction History</h4>
+                        <p class="text-muted">View all your transactions on the platform</p>
+                    </div>
+                </div>
+                
+                <!-- Transaction Filters -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card transaction-card">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">Filters</h5>
+                                <div class="transaction-filter">
+                                    <button type="button" class="btn btn-sm btn-primary filter-btn active" data-filter="all">All</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="DEPOSIT">Deposits</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="WITHDRAWAL">Withdrawals</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="INVESTMENT">Investments</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="PROFIT">Profits</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="REFERRAL">Referrals</button>
+                                </div>
+                                <div class="transaction-filter mt-3">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary filter-status active" data-status="all">All Status</button>
+                                    <button type="button" class="btn btn-sm btn-outline-warning filter-status" data-status="PENDING">Pending</button>
+                                    <button type="button" class="btn btn-sm btn-outline-success filter-status" data-status="COMPLETED">Completed</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger filter-status" data-status="FAILED">Failed</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transactions List -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card transaction-card">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th style="min-width: 200px;">Transaction</th>
+                                                <th>Amount</th>
+                                                <th>Date</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if transactions %}
+                                                {% for transaction in transactions %}
+                                                <tr class="transaction-row" data-type="{{ transaction.transaction_type }}" data-status="{{ transaction.status }}">
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="transaction-icon transaction-{{ transaction.transaction_type|lower }}">
+                                                                {% if transaction.transaction_type == 'DEPOSIT' %}
+                                                                    <i class="fas fa-arrow-down"></i>
+                                                                {% elif transaction.transaction_type == 'WITHDRAWAL' %}
+                                                                    <i class="fas fa-arrow-up"></i>
+                                                                {% elif transaction.transaction_type == 'INVESTMENT' %}
+                                                                    <i class="fas fa-chart-line"></i>
+                                                                {% elif transaction.transaction_type == 'PROFIT' %}
+                                                                    <i class="fas fa-dollar-sign"></i>
+                                                                {% elif transaction.transaction_type == 'REFERRAL' %}
+                                                                    <i class="fas fa-user-plus"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-0">{{ transaction.get_transaction_type_display }}</h6>
+                                                                <small class="text-muted">{{ transaction.description|truncatechars:40 }}</small>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'PROFIT' or transaction.transaction_type == 'REFERRAL' %}
+                                                            <span class="text-success">+${{ transaction.amount|floatformat:2 }}</span>
+                                                        {% else %}
+                                                            <span class="text-danger">-${{ transaction.amount|floatformat:2 }}</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                                                    <td>
+                                                        {% if transaction.status == 'PENDING' %}
+                                                            <span class="status-badge status-pending">Pending</span>
+                                                        {% elif transaction.status == 'COMPLETED' %}
+                                                            <span class="status-badge status-completed">Completed</span>
+                                                        {% elif transaction.status == 'FAILED' %}
+                                                            <span class="status-badge status-failed">Failed</span>
+                                                        {% elif transaction.status == 'CANCELLED' %}
+                                                            <span class="status-badge status-cancelled">Cancelled</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#transactionModal{{ transaction.id }}">
+                                                            View Details
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                
+                                                <!-- Transaction Modal -->
+                                                <div class="modal fade" id="transactionModal{{ transaction.id }}" tabindex="-1" aria-labelledby="transactionModalLabel{{ transaction.id }}" aria-hidden="true" data-bs-keyboard="true" data-bs-backdrop="true">
+                                                    <div class="modal-dialog modal-dialog-centered" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" id="transactionModalLabel{{ transaction.id }}">Transaction Details</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="transaction-details">
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Transaction Type:</div>
+                                                                        <div class="col-7 font-weight-bold">{{ transaction.get_transaction_type_display }}</div>
+                                                                    </div>
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Amount:</div>
+                                                                        <div class="col-7 font-weight-bold">
+                                                                            {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'PROFIT' or transaction.transaction_type == 'REFERRAL' %}
+                                                                                <span class="text-success">+${{ transaction.amount|floatformat:2 }}</span>
+                                                                            {% else %}
+                                                                                <span class="text-danger">-${{ transaction.amount|floatformat:2 }}</span>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Status:</div>
+                                                                        <div class="col-7">
+                                                                            {% if transaction.status == 'PENDING' %}
+                                                                                <span class="status-badge status-pending">Pending</span>
+                                                                            {% elif transaction.status == 'COMPLETED' %}
+                                                                                <span class="status-badge status-completed">Completed</span>
+                                                                            {% elif transaction.status == 'FAILED' %}
+                                                                                <span class="status-badge status-failed">Failed</span>
+                                                                            {% elif transaction.status == 'CANCELLED' %}
+                                                                                <span class="status-badge status-cancelled">Cancelled</span>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Date:</div>
+                                                                        <div class="col-7">{{ transaction.created_at|date:"F d, Y H:i" }}</div>
+                                                                    </div>
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Transaction ID:</div>
+                                                                        <div class="col-7">{{ transaction.transaction_id|default:"N/A" }}</div>
+                                                                    </div>
+                                                                    {% if transaction.payment_method %}
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Payment Method:</div>
+                                                                        <div class="col-7">{{ transaction.get_payment_method_display }}</div>
+                                                                    </div>
+                                                                    {% endif %}
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Description:</div>
+                                                                        <div class="col-7">{{ transaction.description|default:"N/A" }}</div>
+                                                                    </div>
+                                                                    {% if transaction.proof_screenshot %}
+                                                                    <div class="row mb-3">
+                                                                        <div class="col-5">Payment Proof:</div>
+                                                                        <div class="col-7">
+                                                                            <a href="{{ transaction.proof_screenshot.url }}" target="_blank">
+                                                                                <img src="{{ transaction.proof_screenshot.url }}" alt="Payment Proof" class="img-fluid img-thumbnail">
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                    {% endif %}
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="5">
+                                                        <div class="empty-state">
+                                                            <i class="fas fa-exchange-alt"></i>
+                                                            <h5>No transactions found</h5>
+                                                            <p class="text-muted">You don't have any transactions yet. Make a deposit to start investing.</p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Ensure modals can be closed properly
+        $('.modal').on('hidden.bs.modal', function () {
+            // Remove the modal backdrop when modal is closed
+            $('.modal-backdrop').remove();
+            // Restore body properties
+            $('body').css({
+                'overflow': '',
+                'padding-right': ''
+            }).removeClass('modal-open');
+        });
+
+        // Handle modal close button click
+        $('.btn-close, .btn[data-bs-dismiss="modal"]').on('click', function() {
+            const modalId = $(this).closest('.modal').attr('id');
+            const modal = document.getElementById(modalId);
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) {
+                bsModal.hide();
+            } else {
+                // Fallback if instance not found
+                $('#' + modalId).modal('hide');
+                $('.modal-backdrop').remove();
+                $('body').css({
+                    'overflow': '',
+                    'padding-right': ''
+                }).removeClass('modal-open');
+            }
+        });
+
+        // Add keyboard escape handler
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $('.modal.show').length > 0) {
+                // Get the visible modal
+                const visibleModal = $('.modal.show').attr('id');
+                // Hide the modal
+                $('#' + visibleModal).modal('hide');
+                // Force cleanup
+                $('.modal-backdrop').remove();
+                $('body').css({
+                    'overflow': '',
+                    'padding-right': ''
+                }).removeClass('modal-open');
+                
+                // Stop event propagation
+                e.stopPropagation();
+            }
+        });
+
+        // Add click handler for modal backdrop
+        $(document).on('click', '.modal-backdrop', function() {
+            // Get the visible modal
+            const visibleModal = $('.modal.show').attr('id');
+            if (visibleModal) {
+                // Get the modal instance
+                const modal = document.getElementById(visibleModal);
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) {
+                    bsModal.hide();
+                }
+                // Force cleanup
+                $('.modal-backdrop').remove();
+                $('body').css({
+                    'overflow': '',
+                    'padding-right': ''
+                }).removeClass('modal-open');
+            }
+        });
+
+        // Transaction type filtering
+        $('.filter-btn').click(function() {
+            $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+            $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+            
+            const filter = $(this).data('filter');
+            if (filter === 'all') {
+                $('.transaction-row').show();
+            } else {
+                $('.transaction-row').hide();
+                $('.transaction-row[data-type="' + filter + '"]').show();
+            }
+            
+            // Apply status filter again to maintain both filters
+            const statusFilter = $('.filter-status.active').data('status');
+            if (statusFilter !== 'all') {
+                $('.transaction-row:visible').each(function() {
+                    if ($(this).data('status') !== statusFilter) {
+                        $(this).hide();
+                    }
+                });
+            }
+        });
+        
+        // Status filtering
+        $('.filter-status').click(function() {
+            $('.filter-status').removeClass('active');
+            $(this).addClass('active');
+            
+            const status = $(this).data('status');
+            if (status === 'all') {
+                // Show all rows that match the current type filter
+                const typeFilter = $('.filter-btn.btn-primary').data('filter');
+                if (typeFilter === 'all') {
+                    $('.transaction-row').show();
+                } else {
+                    $('.transaction-row').hide();
+                    $('.transaction-row[data-type="' + typeFilter + '"]').show();
+                }
+            } else {
+                // First apply type filter
+                const typeFilter = $('.filter-btn.btn-primary').data('filter');
+                if (typeFilter === 'all') {
+                    $('.transaction-row').hide();
+                    $('.transaction-row[data-status="' + status + '"]').show();
+                } else {
+                    $('.transaction-row').hide();
+                    $('.transaction-row[data-type="' + typeFilter + '"][data-status="' + status + '"]').show();
+                }
+            }
+        });
+    });
+</script>
+{% endblock %} 

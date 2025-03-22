@@ -1,0 +1,718 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions - NFTVest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    
+    .dashboard-content {
+        flex: 1;
+        padding: 30px;
+        {% if user.is_authenticated %}
+        margin-left: 280px;
+        {% else %}
+        margin-left: 0;
+        {% endif %}
+        transition: all 0.3s ease;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .dashboard-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        color: #1a2035;
+    }
+    
+    .faq-section {
+        padding: 0;
+        background-color: transparent;
+    }
+    
+    .faq-header {
+        margin-bottom: 50px;
+    }
+    
+    .faq-categories {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .category-btn {
+        padding: 10px 20px;
+        border-radius: 30px;
+        background: white;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin: 0 5px;
+    }
+    
+    .category-btn:hover, .category-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .faq-item {
+        margin-bottom: 20px;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--box-shadow);
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .faq-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .faq-question {
+        padding: 20px;
+        background: white;
+        color: var(--dark-color);
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .faq-question i {
+        transition: all 0.3s ease;
+    }
+    
+    .faq-question.active i {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background-color: rgba(108, 92, 231, 0.05);
+    }
+    
+    .faq-answer.active {
+        padding: 20px;
+        max-height: 1000px;
+    }
+    
+    .faq-answer p {
+        margin-bottom: 10px;
+    }
+    
+    .faq-answer p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .faq-category {
+        display: none;
+    }
+    
+    .faq-category.active {
+        display: block;
+    }
+    
+    .search-container {
+        margin-bottom: 30px;
+    }
+    
+    .search-box {
+        position: relative;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 15px 20px;
+        padding-right: 50px;
+        border-radius: 30px;
+        border: 1px solid #ddd;
+        font-size: 1rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .search-box button {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    
+    .not-found-message {
+        text-align: center;
+        padding: 30px;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        margin-top: 30px;
+        display: none;
+    }
+    
+    .contact-support {
+        text-align: center;
+        margin-top: 50px;
+    }
+    
+    .contact-support h3 {
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 991.98px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+        
+        .faq-categories {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% if user.is_authenticated and show_sidebar|default:True %}
+    {% include 'dashboard/sidebar.html' %}
+    {% endif %}
+    
+    <div class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Frequently Asked Questions</h1>
+        </div>
+        
+        <div class="faq-section">
+            <div class="faq-categories">
+                <button class="category-btn active" data-category="general">General</button>
+                <button class="category-btn" data-category="account">Account</button>
+                <button class="category-btn" data-category="investments">Investments</button>
+                <button class="category-btn" data-category="nft">NFT Marketplace</button>
+                <button class="category-btn" data-category="wallet">Wallet & Payments</button>
+                <button class="category-btn" data-category="security">Security</button>
+                <button class="category-btn" data-category="referrals">Referrals</button>
+            </div>
+            
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="faq-search" placeholder="Search for questions...">
+                    <button type="button" id="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="not-found-message" id="not-found">
+                <h4>No matching questions found</h4>
+                <p>Try different keywords or contact our support team for assistance</p>
+                <a href="#contact-support" class="btn btn-primary mt-3">Contact Support</a>
+            </div>
+            
+            <!-- General FAQs -->
+            <div class="faq-category active" id="general-faqs">
+                <div class="faq-item">
+                    <div class="faq-question" data-target="general-1">
+                        <span>What is NFTVest?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="general-1">
+                        <p>NFTVest is a premier platform for NFT investments and trading. We provide a secure marketplace for buying, selling, and investing in non-fungible tokens (NFTs) with various investment plans to help you grow your digital asset portfolio.</p>
+                        <p>Our platform combines the excitement of NFT collecting with strategic investment opportunities, allowing users to participate in the growing digital asset economy.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="general-2">
+                        <span>How do I get started with NFTVest?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="general-2">
+                        <p>Getting started with NFTVest is simple:</p>
+                        <ol>
+                            <li>Create an account by registering with your email</li>
+                            <li>Complete your profile and verify your identity</li>
+                            <li>Connect your crypto wallet (MetaMask, Trust Wallet, etc.)</li>
+                            <li>Deposit funds into your account</li>
+                            <li>Start exploring NFTs or choose an investment plan</li>
+                        </ol>
+                        <p>Our user-friendly interface makes it easy to navigate the platform and discover exciting investment opportunities.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="general-3">
+                        <span>What cryptocurrencies do you accept?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="general-3">
+                        <p>We currently accept the following cryptocurrencies:</p>
+                        <ul>
+                            <li>Ethereum (ETH) - Primary currency</li>
+                            <li>Bitcoin (BTC)</li>
+                            <li>USDT (Tether)</li>
+                            <li>USDC</li>
+                        </ul>
+                        <p>We plan to add support for more cryptocurrencies in the future. All investments are denominated in ETH as most NFTs are minted on the Ethereum blockchain.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="general-4">
+                        <span>Is NFTVest available worldwide?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="general-4">
+                        <p>Yes, NFTVest is available to users worldwide. However, certain features or services may be restricted in some jurisdictions due to local regulations. Users are responsible for ensuring compliance with their local laws regarding cryptocurrency and digital asset investments.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NFT Basics FAQs -->
+            <div class="faq-category" id="nft-faqs">
+                <div class="faq-item">
+                    <div class="faq-question" data-target="nft-1">
+                        <span>What are NFTs?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="nft-1">
+                        <p>NFTs (Non-Fungible Tokens) are unique digital assets that represent ownership of a specific item or piece of content on the blockchain. Unlike cryptocurrencies such as Bitcoin or Ethereum, which are fungible (interchangeable), each NFT has distinct properties that make it unique and non-interchangeable.</p>
+                        <p>NFTs can represent digital art, collectibles, music, videos, virtual real estate, in-game items, and more. The blockchain technology ensures authenticity, provenance, and scarcity of these digital assets.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="nft-2">
+                        <span>How do NFTs derive their value?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="nft-2">
+                        <p>NFTs derive their value from several factors:</p>
+                        <ul>
+                            <li><strong>Scarcity:</strong> Limited supply or unique properties</li>
+                            <li><strong>Authenticity:</strong> Verified creation and ownership history</li>
+                            <li><strong>Creator reputation:</strong> Works by renowned artists or brands</li>
+                            <li><strong>Utility:</strong> Access to exclusive content or experiences</li>
+                            <li><strong>Community:</strong> Social recognition and status</li>
+                            <li><strong>Market demand:</strong> Collector interest and trading volume</li>
+                        </ul>
+                        <p>Like traditional art or collectibles, value is ultimately determined by what buyers are willing to pay, influenced by these factors and market trends.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="nft-3">
+                        <span>Can I create my own NFTs?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="nft-3">
+                        <p>Yes, anyone can create (or "mint") their own NFTs. The process typically involves:</p>
+                        <ol>
+                            <li>Creating digital content (artwork, music, video, etc.)</li>
+                            <li>Selecting an NFT marketplace or platform</li>
+                            <li>Connecting a compatible cryptocurrency wallet</li>
+                            <li>Uploading your content and setting properties</li>
+                            <li>Paying a minting fee (gas fee on Ethereum)</li>
+                        </ol>
+                        <p>NFTVest plans to introduce creator tools in the future to help users mint and list their own NFTs directly on our platform.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="nft-4">
+                        <span>What are the environmental concerns with NFTs?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="nft-4">
+                        <p>Environmental concerns around NFTs primarily relate to the energy consumption of blockchain networks, particularly those using Proof of Work (PoW) consensus mechanisms like Ethereum (prior to its transition to Proof of Stake).</p>
+                        <p>At NFTVest, we're committed to sustainability. We prioritize NFTs on energy-efficient blockchains and support the development of greener blockchain technologies. We also contribute to carbon offset initiatives to mitigate the environmental impact of our operations.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Investment FAQs -->
+            <div class="faq-category" id="investment-faqs">
+                <div class="faq-item">
+                    <div class="faq-question" data-target="investment-1">
+                        <span>How do NFT investments work?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="investment-1">
+                        <p>Our NFT investment plans work by pooling resources to acquire high-value NFTs with growth potential. We leverage market expertise to buy, hold, and sell NFTs at optimal times, distributing profits to investors based on their plan tier and investment amount.</p>
+                        <p>This approach allows investors to gain exposure to the NFT market without needing to personally select individual assets or manage a portfolio. Our team of experts handles the selection, acquisition, and eventual sale of NFTs to maximize returns.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="investment-2">
+                        <span>What investment plans do you offer?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="investment-2">
+                        <p>We offer three main investment plans:</p>
+                        <ul>
+                            <li><strong>Starter Plan:</strong> 5-8% monthly ROI, minimum investment of 0.5 ETH</li>
+                            <li><strong>Growth Plan:</strong> 8-12% monthly ROI, minimum investment of 2 ETH</li>
+                            <li><strong>Elite Plan:</strong> 12-18% monthly ROI, minimum investment of 5 ETH</li>
+                        </ul>
+                        <p>Each plan offers different benefits, including access to various NFT collections, dividend payment frequencies, and additional services. Visit our <a href="{% url 'investments:plans' %}">Investment Plans</a> page for detailed information.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="investment-3">
+                        <span>What is the minimum investment period?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="investment-3">
+                        <p>The minimum investment period is 3 months for all plans. Early withdrawals are possible but subject to a fee depending on your plan tier:</p>
+                        <ul>
+                            <li>Starter Plan: 2% withdrawal fee</li>
+                            <li>Growth Plan: 1% withdrawal fee</li>
+                            <li>Elite Plan: 0% withdrawal fee</li>
+                        </ul>
+                        <p>We recommend a minimum 12-month investment horizon for optimal returns, as the NFT market can be volatile in the short term.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="investment-4">
+                        <span>What risks are involved with NFT investments?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="investment-4">
+                        <p>NFT investments carry several risks:</p>
+                        <ul>
+                            <li><strong>Market volatility:</strong> NFT prices can fluctuate significantly</li>
+                            <li><strong>Liquidity risk:</strong> Some NFTs may be difficult to sell quickly</li>
+                            <li><strong>Regulatory uncertainty:</strong> Evolving regulations may impact the market</li>
+                            <li><strong>Technology risks:</strong> Smart contract vulnerabilities or blockchain issues</li>
+                            <li><strong>Market sentiment:</strong> Changes in popularity of NFT categories</li>
+                        </ul>
+                        <p>While we implement risk management strategies, returns are not guaranteed. We recommend diversifying your investment portfolio and only investing funds you can afford to hold long-term.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account & Security FAQs -->
+            <div class="faq-category" id="account-faqs">
+                <div class="faq-item">
+                    <div class="faq-question" data-target="account-1">
+                        <span>How do I create an account?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="account-1">
+                        <p>To create an account on NFTVest:</p>
+                        <ol>
+                            <li>Click the "Register" button in the top-right corner of the homepage</li>
+                            <li>Enter your email address, username, and create a secure password</li>
+                            <li>Verify your email address by clicking the link sent to your inbox</li>
+                            <li>Complete your profile with required information</li>
+                            <li>Connect your cryptocurrency wallet</li>
+                        </ol>
+                        <p>The entire process typically takes less than 5 minutes to complete.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="account-2">
+                        <span>How do I connect my wallet?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="account-2">
+                        <p>To connect your cryptocurrency wallet:</p>
+                        <ol>
+                            <li>Log in to your NFTVest account</li>
+                            <li>Go to your Account Settings or Dashboard</li>
+                            <li>Click on "Connect Wallet"</li>
+                            <li>Select your wallet provider (MetaMask, Trust Wallet, etc.)</li>
+                            <li>Follow the prompts in your wallet to authorize the connection</li>
+                        </ol>
+                        <p>We support most major Ethereum-compatible wallets. Make sure you have your wallet installed and set up before attempting to connect.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="account-3">
+                        <span>How secure is my account and investments?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="account-3">
+                        <p>We take security very seriously at NFTVest. Our security measures include:</p>
+                        <ul>
+                            <li>Two-factor authentication (2FA)</li>
+                            <li>SSL encryption for all data transmission</li>
+                            <li>Cold storage for majority of crypto assets</li>
+                            <li>Regular security audits by third-party experts</li>
+                            <li>Smart contract audits for all investment pools</li>
+                            <li>Withdrawal confirmation via email</li>
+                        </ul>
+                        <p>We recommend enabling 2FA, using a strong unique password, and being vigilant about phishing attempts to further protect your account.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="account-4">
+                        <span>What if I forget my password?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="account-4">
+                        <p>If you forget your password:</p>
+                        <ol>
+                            <li>Click on "Login" at the top of the page</li>
+                            <li>Select "Forgot Password"</li>
+                            <li>Enter the email address associated with your account</li>
+                            <li>Check your email for a password reset link</li>
+                            <li>Follow the link to create a new password</li>
+                        </ol>
+                        <p>For security reasons, password reset links expire after 30 minutes. If you don't receive the email, check your spam folder or contact our support team.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Platform Usage FAQs -->
+            <div class="faq-category" id="platform-faqs">
+                <div class="faq-item">
+                    <div class="faq-question" data-target="platform-1">
+                        <span>How do I buy NFTs on the marketplace?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="platform-1">
+                        <p>To buy NFTs on our marketplace:</p>
+                        <ol>
+                            <li>Browse the marketplace or search for specific NFTs</li>
+                            <li>Click on an NFT to view its details</li>
+                            <li>Click "Buy Now" or place a bid if it's an auction</li>
+                            <li>Confirm the transaction details</li>
+                            <li>Approve the transaction in your connected wallet</li>
+                        </ol>
+                        <p>Once the transaction is confirmed on the blockchain, the NFT will appear in your collection. This process typically takes a few minutes, depending on network congestion.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="platform-2">
+                        <span>How do I sell my NFTs?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="platform-2">
+                        <p>To sell your NFTs:</p>
+                        <ol>
+                            <li>Go to "My Collection" in your dashboard</li>
+                            <li>Select the NFT you want to sell</li>
+                            <li>Click "List for Sale"</li>
+                            <li>Choose between fixed price or auction format</li>
+                            <li>Set your price and listing duration</li>
+                            <li>Confirm the listing and approve the transaction in your wallet</li>
+                        </ol>
+                        <p>You can monitor your listings in the "My Listings" section of your dashboard. You can modify or cancel listings before they're sold.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="platform-3">
+                        <span>What fees does NFTVest charge?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="platform-3">
+                        <p>NFTVest charges the following fees:</p>
+                        <ul>
+                            <li><strong>Marketplace fees:</strong> 2.5% on all NFT sales</li>
+                            <li><strong>Investment management fee:</strong> 1.5% annual fee on invested amounts</li>
+                            <li><strong>Performance fee:</strong> 10% on profits from investment plans</li>
+                            <li><strong>Withdrawal fees:</strong> Vary by investment plan (0-2%)</li>
+                        </ul>
+                        <p>All fees are transparently displayed before confirming any transaction. There are no hidden fees or charges.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-target="platform-4">
+                        <span>How do I track my investments?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="platform-4">
+                        <p>You can track your investments through your personalized dashboard:</p>
+                        <ol>
+                            <li>Log in to your account</li>
+                            <li>Navigate to the "Investments" section of your dashboard</li>
+                            <li>View your active investments, returns, and dividend history</li>
+                            <li>Access detailed analytics and performance metrics</li>
+                            <li>Download reports for your records</li>
+                        </ol>
+                        <p>We provide real-time updates on your investment performance, including ROI calculations, dividend payments, and portfolio valuation.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-support" id="contact-support">
+                <h3>Couldn't find what you're looking for?</h3>
+                <p>Our support team is ready to assist you with any questions or concerns</p>
+                <a href="#" class="btn btn-primary btn-lg mt-3">Contact Support</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Category switching
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const faqCategories = document.querySelectorAll('.faq-category');
+        
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Hide all categories
+                faqCategories.forEach(cat => cat.classList.remove('active'));
+                
+                // Show selected category
+                const category = this.getAttribute('data-category');
+                document.getElementById(category + '-faqs').classList.add('active');
+                
+                // Reset search
+                document.getElementById('faq-search').value = '';
+                document.getElementById('not-found').style.display = 'none';
+                
+                // Show all questions in the active category
+                const activeCategory = document.querySelector('.faq-category.active');
+                activeCategory.querySelectorAll('.faq-item').forEach(item => {
+                    item.style.display = 'block';
+                });
+            });
+        });
+        
+        // FAQ toggle
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', function() {
+                const target = this.getAttribute('data-target');
+                const answer = document.getElementById(target);
+                
+                // Toggle active class on question
+                this.classList.toggle('active');
+                
+                // Toggle active class on answer
+                answer.classList.toggle('active');
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('faq-search');
+        const searchBtn = document.getElementById('search-btn');
+        const notFoundMessage = document.getElementById('not-found');
+        
+        function performSearch() {
+            const searchTerm = searchInput.value.toLowerCase();
+            let matchFound = false;
+            
+            if (searchTerm.length < 2) {
+                // Reset search if input is too short
+                categoryBtns.forEach(btn => {
+                    if (btn.classList.contains('active')) {
+                        btn.click();
+                    }
+                });
+                return;
+            }
+            
+            // Hide all categories first
+            faqCategories.forEach(category => {
+                category.classList.remove('active');
+                
+                // Check each question in this category
+                const questions = category.querySelectorAll('.faq-question');
+                let categoryMatchFound = false;
+                
+                questions.forEach(question => {
+                    const questionText = question.querySelector('span').textContent.toLowerCase();
+                    const answerId = question.getAttribute('data-target');
+                    const answerText = document.getElementById(answerId).textContent.toLowerCase();
+                    
+                    // Check if question or answer contains search term
+                    if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+                        question.parentElement.style.display = 'block';
+                        categoryMatchFound = true;
+                        matchFound = true;
+                    } else {
+                        question.parentElement.style.display = 'none';
+                    }
+                });
+                
+                // Show category if it has matches
+                if (categoryMatchFound) {
+                    category.classList.add('active');
+                }
+            });
+            
+            // Show not found message if no matches
+            if (!matchFound) {
+                notFoundMessage.style.display = 'block';
+            } else {
+                notFoundMessage.style.display = 'none';
+            }
+            
+            // Update category buttons
+            categoryBtns.forEach(btn => {
+                const category = btn.getAttribute('data-category');
+                if (document.getElementById(category + '-faqs').classList.contains('active')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+            
+            // Auto-reset if search field is cleared
+            if (this.value === '') {
+                categoryBtns.forEach(btn => {
+                    if (btn.classList.contains('active')) {
+                        btn.click();
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %} 

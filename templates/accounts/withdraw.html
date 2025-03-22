@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Withdraw Funds - NFTVest{% endblock %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">Withdraw Funds</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <!-- Dashboard header -->
+        <div class="dashboard-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h2 class="dashboard-title">Withdraw Funds</h2>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex">
+                            <a href="{% url 'accounts:deposit' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-down me-2"></i>Deposit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <!-- Balance Card -->
+                <div class="row mb-4">
+                    <div class="col-lg-4">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-wallet fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="mb-2">Available Balance</h5>
+                                <h2 class="mb-3 text-success">${{ request.user.profile.balance|floatformat:2 }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Withdrawal Form -->
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Withdrawal Details</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <form id="withdraw-form" method="post" action="{% url 'accounts:withdraw' %}">
+                            {% csrf_token %}
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-4 mb-3">
+                                    <label for="withdrawal_method" class="form-label">Withdrawal Method <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="withdrawal_method" name="withdrawal_method" required>
+                                        <option value="">Select Withdrawal Method</option>
+                                        <option value="BITCOIN">Bitcoin</option>
+                                        <option value="ETHEREUM">Ethereum</option>
+                                        <option value="USDT">USDT (TRC20)</option>
+                                        <option value="BANK">Bank Transfer</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="amount" class="form-label">Amount (USD) <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="amount" name="amount" min="50" step="1" max="{{ request.user.profile.balance }}" required>
+                                    </div>
+                                    <small class="text-muted">Minimum withdrawal: $50</small>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="crypto_amount" class="form-label">Estimated Crypto Amount</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text crypto-symbol">BTC</span>
+                                        <input type="text" class="form-control" id="crypto_amount" readonly>
+                                    </div>
+                                    <small class="text-muted">Exchange rate: <span id="exchange-rate">1 BTC = $28,500 USD</span></small>
+                                </div>
+                            </div>
+                            
+                            <!-- Crypto Fields -->
+                            <div id="crypto-fields" class="mb-4">
+                                <div class="row">
+                                    <div class="col-md-8 mb-3">
+                                        <label for="wallet_address" class="form-label">Wallet Address <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="wallet_address" name="wallet_address" placeholder="Enter your wallet address">
+                                        <small class="text-muted wallet-info bitcoin-info">Enter your Bitcoin wallet address</small>
+                                        <small class="text-muted wallet-info ethereum-info d-none">Enter your Ethereum wallet address</small>
+                                        <small class="text-muted wallet-info usdt-info d-none">Enter your USDT wallet address (TRC20 network)</small>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="network" class="form-label">Network <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="network" name="network">
+                                            <option value="BITCOIN_MAINNET" class="bitcoin-option">Bitcoin Mainnet</option>
+                                            <option value="ETHEREUM_MAINNET" class="ethereum-option d-none">Ethereum Mainnet</option>
+                                            <option value="ETHEREUM_BSC" class="ethereum-option d-none">Binance Smart Chain</option>
+                                            <option value="USDT_TRC20" class="usdt-option d-none">TRC20</option>
+                                            <option value="USDT_ERC20" class="usdt-option d-none">ERC20</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bank Fields -->
+                            <div id="bank-fields" class="mb-4 d-none">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="bank_name" class="form-label">Bank Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter your bank name">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="account_number" class="form-label">Account Number <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="account_number" name="account_number" placeholder="Enter your account number">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="account_name" class="form-label">Account Holder Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="account_name" name="account_name" placeholder="Enter account holder name">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="swift_code" class="form-label">SWIFT/BIC Code</label>
+                                        <input type="text" class="form-control" id="swift_code" name="swift_code" placeholder="Enter SWIFT/BIC code (for international transfers)">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="notes" class="form-label">Additional Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Enter any additional information or notes regarding your withdrawal"></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms_accept" name="terms_accept" required>
+                                    <label class="form-check-label" for="terms_accept">
+                                        I confirm that the provided information is correct and I agree to the <a href="#" target="_blank">withdrawal terms and conditions</a>.
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-arrow-up me-2"></i>Request Withdrawal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Recent Withdrawals -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header d-flex justify-content-between align-items-center">
+                        <h5 class="dashboard-card-title">Recent Withdrawals</h5>
+                        <a href="{% url 'accounts:transactions' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for withdrawal in recent_withdrawals %}
+                                    <tr>
+                                        <td>{{ withdrawal.created_at|date:"M d, Y" }}</td>
+                                        <td>${{ withdrawal.amount|floatformat:2 }}</td>
+                                        <td>{{ withdrawal.get_withdrawal_method_display }}</td>
+                                        <td>
+                                            {% if withdrawal.status == 'PENDING' %}
+                                                <span class="badge-status badge-pending">Pending</span>
+                                            {% elif withdrawal.status == 'PROCESSING' %}
+                                                <span class="badge-status badge-pending">Processing</span>
+                                            {% elif withdrawal.status == 'COMPLETED' %}
+                                                <span class="badge-status badge-completed">Completed</span>
+                                            {% elif withdrawal.status == 'CANCELLED' %}
+                                                <span class="badge-status badge-cancelled">Cancelled</span>
+                                            {% elif withdrawal.status == 'FAILED' %}
+                                                <span class="badge-status badge-cancelled">Failed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'accounts:transaction_detail' withdrawal.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">No recent withdrawals found.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Handle withdrawal method change
+        $('#withdrawal_method').on('change', function() {
+            const method = $(this).val();
+            
+            // Reset fields
+            $('#wallet_address').val('');
+            $('#bank_name').val('');
+            $('#account_number').val('');
+            $('#account_name').val('');
+            $('#swift_code').val('');
+            
+            // Update crypto symbol
+            if (method === 'BITCOIN') {
+                $('.crypto-symbol').text('BTC');
+                $('#exchange-rate').text('1 BTC = $28,500 USD');
+                
+                $('#crypto-fields').removeClass('d-none');
+                $('#bank-fields').addClass('d-none');
+                
+                $('.wallet-info').addClass('d-none');
+                $('.bitcoin-info').removeClass('d-none');
+                
+                $('.bitcoin-option').removeClass('d-none');
+                $('.ethereum-option').addClass('d-none');
+                $('.usdt-option').addClass('d-none');
+                
+                $('#network').val('BITCOIN_MAINNET');
+            } else if (method === 'ETHEREUM') {
+                $('.crypto-symbol').text('ETH');
+                $('#exchange-rate').text('1 ETH = $1,890 USD');
+                
+                $('#crypto-fields').removeClass('d-none');
+                $('#bank-fields').addClass('d-none');
+                
+                $('.wallet-info').addClass('d-none');
+                $('.ethereum-info').removeClass('d-none');
+                
+                $('.bitcoin-option').addClass('d-none');
+                $('.ethereum-option').removeClass('d-none');
+                $('.usdt-option').addClass('d-none');
+                
+                $('#network').val('ETHEREUM_MAINNET');
+            } else if (method === 'USDT') {
+                $('.crypto-symbol').text('USDT');
+                $('#exchange-rate').text('1 USDT = $1 USD');
+                
+                $('#crypto-fields').removeClass('d-none');
+                $('#bank-fields').addClass('d-none');
+                
+                $('.wallet-info').addClass('d-none');
+                $('.usdt-info').removeClass('d-none');
+                
+                $('.bitcoin-option').addClass('d-none');
+                $('.ethereum-option').addClass('d-none');
+                $('.usdt-option').removeClass('d-none');
+                
+                $('#network').val('USDT_TRC20');
+            } else if (method === 'BANK') {
+                $('#crypto-fields').addClass('d-none');
+                $('#bank-fields').removeClass('d-none');
+            } else {
+                $('#crypto-fields').addClass('d-none');
+                $('#bank-fields').addClass('d-none');
+            }
+            
+            // Recalculate crypto amount
+            calculateCryptoAmount();
+        });
+        
+        // Calculate crypto amount
+        $('#amount').on('input', function() {
+            calculateCryptoAmount();
+        });
+        
+        function calculateCryptoAmount() {
+            const amount = parseFloat($('#amount').val()) || 0;
+            const method = $('#withdrawal_method').val();
+            
+            let cryptoAmount = 0;
+            
+            if (method === 'BITCOIN') {
+                cryptoAmount = amount / 28500;
+            } else if (method === 'ETHEREUM') {
+                cryptoAmount = amount / 1890;
+            } else if (method === 'USDT') {
+                cryptoAmount = amount;
+            }
+            
+            if (cryptoAmount > 0) {
+                $('#crypto_amount').val(cryptoAmount.toFixed(8));
+            } else {
+                $('#crypto_amount').val('');
+            }
+        }
+        
+        // Form validation
+        $('#withdraw-form').on('submit', function(e) {
+            const method = $('#withdrawal_method').val();
+            const amount = parseFloat($('#amount').val()) || 0;
+            const maxAmount = parseFloat('{{ request.user.profile.balance }}') || 0;
+            
+            if (amount > maxAmount) {
+                e.preventDefault();
+                alert('Withdrawal amount cannot exceed your available balance.');
+                return false;
+            }
+            
+            if (amount < 50) {
+                e.preventDefault();
+                alert('Minimum withdrawal amount is $50.');
+                return false;
+            }
+            
+            if (method === 'BITCOIN' || method === 'ETHEREUM' || method === 'USDT') {
+                if (!$('#wallet_address').val().trim()) {
+                    e.preventDefault();
+                    alert('Please enter a valid wallet address.');
+                    return false;
+                }
+            } else if (method === 'BANK') {
+                if (!$('#bank_name').val().trim() || !$('#account_number').val().trim() || !$('#account_name').val().trim()) {
+                    e.preventDefault();
+                    alert('Please fill in all required bank details.');
+                    return false;
+                }
+            }
+            
+            return true;
+        });
+    });
+</script>
+{% endblock %} 

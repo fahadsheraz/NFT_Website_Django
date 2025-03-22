@@ -1,0 +1,18 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>NFT Investment Platform Favicon</title>
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6c5ce7" />
+      <stop offset="100%" stop-color="#a29bfe" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Hexagon Shape -->
+  <path d="M16 2L28 9V23L16 30L4 23V9L16 2Z" fill="url(#logoGradient)" />
+  
+  <!-- N Letter -->
+  <path d="M11 10V22H14V14L18 22H21V10H18V18L14 10H11Z" fill="white" />
+  
+  <!-- Cube in the background -->
+  <path d="M16 8L24 12V20L16 24L8 20V12L16 8Z" fill="white" fill-opacity="0.2" />
+</svg> 

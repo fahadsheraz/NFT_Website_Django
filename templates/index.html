@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NFT Investment & Trading Platform - Invest in Digital Assets{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-12">
+                <div class="hero-content animate-fade-in">
+                    <h1>Discover, Invest & Trade <span class="gradient-text">Rare Digital NFTs</span></h1>
+                    <p>The world's premier platform for NFT investments and trading. Buy, sell, and invest in the future of digital assets.</p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'marketplace:home' %}" class="btn btn-primary btn-lg">Explore Marketplace</a>
+                        <a href="{% url 'investments:plans' %}" class="btn btn-outline-primary btn-lg">Investment Plans</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <h3>10K+</h3>
+                            <p>Digital Assets</p>
+                        </div>
+                        <div class="stat-item">
+                            <h3>8K+</h3>
+                            <p>Active Users</p>
+                        </div>
+                        <div class="stat-item">
+                            <h3>150K+</h3>
+                            <p>Total Investments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="hero-image animate-fade-in">
+                    <img src="{% static 'images/hero-nft.svg' %}" alt="Premium NFT Collection" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured NFTs Section -->
+<section class="featured-nfts">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>Featured <span class="gradient-text">NFTs</span></h2>
+            <p>Discover the most sought-after digital collectibles on our platform</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="nft-card animate-fade-in">
+                    <div class="nft-img-container">
+                        <img src="{% static 'images/nft1.svg' %}" alt="NFT 1" class="img-fluid">
+                        <div class="nft-badge">Featured</div>
+                    </div>
+                    <div class="nft-content">
+                        <div class="nft-info">
+                            <h3>Cosmic Voyager #128</h3>
+                            <div class="creator">
+                                <img src="{% static 'images/creator1.svg' %}" alt="Creator">
+                                <span>@cosmic_creator</span>
+                            </div>
+                        </div>
+                        <div class="nft-price">
+                            <span class="current-bid">Current Bid</span>
+                            <div class="price">
+                                <img src="{% static 'images/eth-icon.svg' %}" alt="ETH">
+                                <span>1.25 ETH</span>
+                            </div>
+                        </div>
+                        <a href="#" class="btn btn-primary btn-block">Place Bid</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="nft-card animate-fade-in">
+                    <div class="nft-img-container">
+                        <img src="{% static 'images/nft2.svg' %}" alt="NFT 2" class="img-fluid">
+                        <div class="nft-badge hot">Hot</div>
+                    </div>
+                    <div class="nft-content">
+                        <div class="nft-info">
+                            <h3>Digital Genesis #042</h3>
+                            <div class="creator">
+                                <img src="{% static 'images/creator2.svg' %}" alt="Creator">
+                                <span>@digital_artist</span>
+                            </div>
+                        </div>
+                        <div class="nft-price">
+                            <span class="current-bid">Current Bid</span>
+                            <div class="price">
+                                <img src="{% static 'images/eth-icon.svg' %}" alt="ETH">
+                                <span>2.75 ETH</span>
+                            </div>
+                        </div>
+                        <a href="#" class="btn btn-primary btn-block">Place Bid</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="nft-card animate-fade-in">
+                    <div class="nft-img-container">
+                        <img src="{% static 'images/nft3.svg' %}" alt="NFT 3" class="img-fluid">
+                        <div class="nft-badge new">New</div>
+                    </div>
+                    <div class="nft-content">
+                        <div class="nft-info">
+                            <h3>Neon Dreamscape #315</h3>
+                            <div class="creator">
+                                <img src="{% static 'images/user-placeholder.svg' %}" alt="Creator">
+                                <span>@neon_dreams</span>
+                            </div>
+                        </div>
+                        <div class="nft-price">
+                            <span class="current-bid">Current Bid</span>
+                            <div class="price">
+                                <img src="{% static 'images/eth-icon.svg' %}" alt="ETH">
+                                <span>3.50 ETH</span>
+                            </div>
+                        </div>
+                        <a href="#" class="btn btn-primary btn-block">Place Bid</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'marketplace:home' %}" class="btn btn-outline-primary btn-lg">View All NFTs</a>
+        </div>
+    </div>
+</section>
+
+<!-- Investment Plans Section -->
+<section class="investment-plans">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>Investment <span class="gradient-text">Plans</span></h2>
+            <p>Start earning passive income with our carefully curated investment plans</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card animate-fade-in">
+                    <div class="plan-header">
+                        <h3>Starter Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">5%</span>
+                            <span class="duration">Daily ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 0.1 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Maximum Investment: 1 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Duration: 30 Days</li>
+                            <li><i class="fas fa-check-circle"></i> Total ROI: 150%</li>
+                            <li><i class="fas fa-check-circle"></i> Instant Withdrawals</li>
+                        </ul>
+                        <a href="{% url 'investments:plans' %}" class="btn btn-primary btn-block">Invest Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card featured animate-fade-in">
+                    <div class="plan-badge">Popular</div>
+                    <div class="plan-header">
+                        <h3>Premium Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">8%</span>
+                            <span class="duration">Daily ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 1 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Maximum Investment: 5 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Duration: 45 Days</li>
+                            <li><i class="fas fa-check-circle"></i> Total ROI: 360%</li>
+                            <li><i class="fas fa-check-circle"></i> Instant Withdrawals</li>
+                            <li><i class="fas fa-check-circle"></i> Priority Support</li>
+                        </ul>
+                        <a href="{% url 'investments:plans' %}" class="btn btn-primary btn-block">Invest Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card animate-fade-in">
+                    <div class="plan-header">
+                        <h3>Elite Plan</h3>
+                        <div class="plan-price">
+                            <span class="percentage">12%</span>
+                            <span class="duration">Daily ROI</span>
+                        </div>
+                    </div>
+                    <div class="plan-content">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> Minimum Investment: 5 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Maximum Investment: 20 ETH</li>
+                            <li><i class="fas fa-check-circle"></i> Duration: 60 Days</li>
+                            <li><i class="fas fa-check-circle"></i> Total ROI: 720%</li>
+                            <li><i class="fas fa-check-circle"></i> Instant Withdrawals</li>
+                            <li><i class="fas fa-check-circle"></i> VIP Support</li>
+                            <li><i class="fas fa-check-circle"></i> Exclusive NFT Drops</li>
+                        </ul>
+                        <a href="{% url 'investments:plans' %}" class="btn btn-primary btn-block">Invest Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>How It <span class="gradient-text">Works</span></h2>
+            <p>Simple steps to start investing in NFTs on our platform</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="step-card animate-fade-in">
+                    <div class="step-icon">
+                        <i class="fas fa-wallet"></i>
+                        <span class="step-number">1</span>
+                    </div>
+                    <h3>Connect Wallet</h3>
+                    <p>Connect your crypto wallet to our platform to start investing</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="step-card animate-fade-in">
+                    <div class="step-icon">
+                        <i class="fas fa-search"></i>
+                        <span class="step-number">2</span>
+                    </div>
+                    <h3>Browse NFTs</h3>
+                    <p>Explore our marketplace to find the perfect NFTs for your portfolio</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="step-card animate-fade-in">
+                    <div class="step-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span class="step-number">3</span>
+                    </div>
+                    <h3>Make Investment</h3>
+                    <p>Choose an investment plan or purchase NFTs directly</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="step-card animate-fade-in">
+                    <div class="step-icon">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="step-number">4</span>
+                    </div>
+                    <h3>Earn Profits</h3>
+                    <p>Receive daily returns on your investments and trade NFTs for profit</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>What Our <span class="gradient-text">Investors Say</span></h2>
+            <p>Hear from our community of successful investors</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="testimonial-card animate-fade-in">
+                    <div class="testimonial-content">
+                        <p>"I've been investing in NFTs for years, but this platform has made it so much easier and more profitable. The investment plans are transparent and the returns are consistent."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="{% static 'images/user-placeholder.svg' %}" alt="Testimonial Author">
+                        <div class="author-info">
+                            <h4>Michael Johnson</h4>
+                            <span>Premium Investor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="testimonial-card animate-fade-in">
+                    <div class="testimonial-content">
+                        <p>"The referral program is amazing! I've earned substantial passive income just by referring friends to the platform. The 3-level structure really maximizes earnings."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="{% static 'images/user-placeholder.svg' %}" alt="Testimonial Author">
+                        <div class="author-info">
+                            <h4>Sarah Williams</h4>
+                            <span>Elite Investor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="testimonial-card animate-fade-in">
+                    <div class="testimonial-content">
+                        <p>"As a digital artist, I've found this platform to be the perfect place to sell my NFTs. The marketplace is user-friendly and the community is very supportive."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="{% static 'images/user-placeholder.svg' %}" alt="Testimonial Author">
+                        <div class="author-info">
+                            <h4>David Chen</h4>
+                            <span>NFT Creator</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content text-center animate-fade-in">
+            <h2>Ready to Start Your NFT Investment Journey?</h2>
+            <p>Join thousands of investors already earning passive income through our platform</p>
+            <div class="cta-buttons">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Register Now</a>
+                <a href="{% url 'dashboard:faq' %}" class="btn btn-outline-light btn-lg">Learn More</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %} 

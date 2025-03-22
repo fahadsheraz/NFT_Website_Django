@@ -1,0 +1,241 @@
+{% load static %}
+
+{% if user.is_authenticated %}
+<div class="dashboard-sidebar">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+        <a href="{% url 'home' %}" class="sidebar-brand">
+            <img src="{% static 'images/logo.svg' %}" alt="Logo" class="sidebar-logo">
+            <h5 class="sidebar-brand-text">Innepion</h5>
+        </a>
+        <!-- Sidebar Toggle Button -->
+        <button id="sidebarCollapseBtn" class="sidebar-collapse-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    
+    <!-- User Profile -->
+    <div class="sidebar-user">
+        <div class="sidebar-user-info">
+            {% if user.profile.profile_picture %}
+                <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" class="sidebar-user-img">
+            {% else %}
+                <div class="user-avatar-placeholder">
+                    {{ user.username|first|upper }}
+                </div>
+            {% endif %}
+            <div class="sidebar-user-details">
+                <h6 class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</h6>
+                <p class="sidebar-user-role">{{ user.profile.subscription_level|default:"Standard" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar Navigation -->
+    <div class="sidebar-nav">
+        <!-- Main Navigation -->
+        <div class="nav-section">
+            <h6 class="nav-section-title">MAIN</h6>
+            <div class="nav-item">
+                <a href="{% url 'dashboard:dashboard' %}" class="nav-link {% if request.resolver_match.view_name == 'dashboard:dashboard' %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'dashboard:kyc_verification' %}" class="nav-link {% if 'kyc' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <span class="nav-text">KYC Verification</span>
+                    {% if not user.profile.is_kyc_verified %}
+                    <span class="badge-required">Required</span>
+                    {% endif %}
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'marketplace:home' %}" class="nav-link {% if 'marketplace' in request.path and not 'my-nfts' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <span class="nav-text">NFT Marketplace</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Investments -->
+        <div class="nav-section">
+            <h6 class="nav-section-title">INVESTMENTS</h6>
+            <div class="nav-item">
+                <a href="{% url 'investments:plans' %}" class="nav-link {% if 'plans' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <span class="nav-text">Investment Plans</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'investments:my_investments' %}" class="nav-link {% if 'my-investments' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span class="nav-text">My Investments</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'marketplace:my_nfts' %}" class="nav-link {% if 'my-nfts' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <span class="nav-text">My NFTs</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Finance -->
+        <div class="nav-section">
+            <h6 class="nav-section-title">FINANCE</h6>
+            <div class="nav-item">
+                <a href="{% url 'accounts:wallet' %}" class="nav-link {% if request.path == '/accounts/wallet/' %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <span class="nav-text">Wallet</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'accounts:deposit' %}" class="nav-link {% if 'deposit' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <span class="nav-text">Deposit</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'accounts:withdraw' %}" class="nav-link {% if 'withdraw' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <span class="nav-text">Withdraw</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'accounts:transactions' %}" class="nav-link {% if 'transactions' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <span class="nav-text">Transactions</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Account -->
+        <div class="nav-section">
+            <h6 class="nav-section-title">ACCOUNT</h6>
+            <div class="nav-item">
+                <a href="{% url 'dashboard:profile' %}" class="nav-link {% if 'profile' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <span class="nav-text">Profile</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'dashboard:faq' %}" class="nav-link {% if 'faq' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <span class="nav-text">FAQ</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'dashboard:contact' %}" class="nav-link {% if 'contact' in request.path %}active{% endif %}">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <span class="nav-text">Contact</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'accounts:logout' %}" class="nav-link">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="sidebarOverlay" class="dashboard-sidebar-overlay"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarCollapseBtn = document.getElementById('sidebarCollapseBtn');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const dashboardSidebar = document.querySelector('.dashboard-sidebar');
+        
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            dashboardSidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+            document.body.classList.toggle('sidebar-open');
+        }
+        
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', toggleSidebar);
+        }
+        
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+        }
+        
+        // Close sidebar when clicking any nav link on mobile
+        const navLinks = document.querySelectorAll('.dashboard-sidebar .nav-link');
+        if (window.innerWidth < 992) {
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth < 992 && dashboardSidebar.classList.contains('show')) {
+                        toggleSidebar();
+                    }
+                });
+            });
+        }
+
+        // Sidebar collapse/expand toggle
+        function collapseSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+            
+            // Save the state in localStorage
+            if(document.body.classList.contains('sidebar-collapsed')) {
+                localStorage.setItem('sidebar-collapsed', 'true');
+            } else {
+                localStorage.setItem('sidebar-collapsed', 'false');
+            }
+        }
+        
+        if (sidebarCollapseBtn) {
+            sidebarCollapseBtn.addEventListener('click', collapseSidebar);
+        }
+        
+        // Check if sidebar was collapsed previously, but only apply on desktop
+        if(window.innerWidth >= 992 && localStorage.getItem('sidebar-collapsed') === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+        
+        // Handle window resize events
+        window.addEventListener('resize', function() {
+            // Remove mobile classes if resized from mobile to desktop
+            if (window.innerWidth >= 992 && dashboardSidebar.classList.contains('show')) {
+                dashboardSidebar.classList.remove('show');
+                sidebarOverlay.classList.remove('show');
+                document.body.classList.remove('sidebar-open');
+            }
+        });
+    });
+</script>
+{% endif %} 

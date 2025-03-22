@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My NFT Collection - NFT Marketplace{% endblock %}
+
+{% block content %}
+<div class="my-nfts-container py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'marketplace:home' %}">Marketplace</a></li>
+                <li class="breadcrumb-item active" aria-current="page">My Collection</li>
+            </ol>
+        </nav>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="mb-0">My NFT <span class="gradient-text">Collection</span></h1>
+                    <div>
+                        {% if user.is_staff %}
+                        <a href="{% url 'marketplace:create_nft' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Create NFT
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Owned NFTs Section -->
+        <div class="card mb-5">
+            <div class="card-header bg-light">
+                <h3 class="mb-0">NFTs I Own</h3>
+            </div>
+            <div class="card-body p-4">
+                {% if owned_nfts %}
+                <div class="row g-4">
+                    {% for nft in owned_nfts %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="nft-card">
+                            <div class="nft-image">
+                                <img src="/media/{{ nft.image }}" alt="{{ nft.name }}" class="img-fluid">
+                                {% if nft.is_for_sale %}
+                                <div class="nft-badge sale-badge">For Sale</div>
+                                {% endif %}
+                            </div>
+                            <div class="nft-content">
+                                <h4 class="nft-title">{{ nft.name }}</h4>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <div class="nft-price"><i class="fas fa-tag me-1"></i> ${{ nft.price }}</div>
+                                    <div class="nft-profit text-success"><i class="fas fa-chart-line me-1"></i> ${{ nft.daily_profit|floatformat:2 }}/day</div>
+                                </div>
+                                <div class="nft-info mb-2">
+                                    <small class="text-muted">Profit Rate: {{ nft.profit_rate }}% monthly</small>
+                                </div>
+                                <div class="nft-actions">
+                                    <a href="{% url 'marketplace:nft_detail' nft_id=nft.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                                    {% if user.is_staff %}
+                                    <a href="{% url 'marketplace:edit_nft' nft_id=nft.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                    {% endif %}
+                                    {% if not nft.is_for_sale %}
+                                    <a href="{% url 'marketplace:sell_nft' nft_id=nft.id %}" class="btn btn-outline-success btn-sm">Sell</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <img src="{% static 'images/empty-collection.svg' %}" alt="Empty Collection" class="img-fluid mb-4" style="max-height: 200px;">
+                    <h4>You don't own any NFTs yet</h4>
+                    <p class="text-muted">Explore the marketplace to find NFTs to purchase.</p>
+                    <a href="{% url 'marketplace:home' %}" class="btn btn-primary">Browse Marketplace</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Created NFTs Section (Only for admin users) -->
+        {% if user.is_staff and created_nfts %}
+        <div class="card">
+            <div class="card-header bg-light">
+                <h3 class="mb-0">NFTs I Created</h3>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    {% for nft in created_nfts %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="nft-card">
+                            <div class="nft-image">
+                                <img src="/media/{{ nft.image }}" alt="{{ nft.name }}" class="img-fluid">
+                                {% if nft.is_for_sale %}
+                                <div class="nft-badge sale-badge">For Sale</div>
+                                {% endif %}
+                            </div>
+                            <div class="nft-content">
+                                <h4 class="nft-title">{{ nft.name }}</h4>
+                                <div class="nft-price">${{ nft.price }}</div>
+                                <p class="nft-status">Status: {{ nft.status }}</p>
+                                <div class="nft-actions">
+                                    <a href="{% url 'marketplace:nft_detail' nft_id=nft.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                                    <a href="{% url 'marketplace:edit_nft' nft_id=nft.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

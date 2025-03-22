@@ -1,0 +1,48 @@
+# Use Python 3.12 as the default
+AddHandler fcgid-script .py
+FcgidInitialEnv PYTHONPATH "/home/username/virtualenv/your_domain_com/3.12/lib/python3.12/site-packages"
+FcgidWrapper "/home/username/virtualenv/your_domain_com/3.12/bin/python" .py
+
+# Serve static files directly
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Serve static files directly
+    RewriteCond %{REQUEST_URI} ^/static/
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    
+    RewriteCond %{REQUEST_URI} ^/media/
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    
+    # Add proper MIME types
+    AddType text/css .css
+    AddType text/javascript .js
+    AddType image/svg+xml .svg
+    
+    # Serve static files from staticfiles directory
+    RewriteRule ^static/(.*)$ /staticfiles/$1 [L]
+    RewriteRule ^media/(.*)$ /media/$1 [L]
+</IfModule>
+
+# Protect sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.py$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<Files "passenger_wsgi.py">
+    Order allow,deny
+    Allow from all
+</Files>
+
+# Serve static files with proper headers
+<FilesMatch "\.(css|js|svg|jpg|jpeg|png|gif)$">
+    Header set Cache-Control "max-age=31536000, public"
+</FilesMatch>

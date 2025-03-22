@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wallet - NFT Investment Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wallet-card {
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        height: 100%;
+    }
+    .wallet-balance {
+        font-size: 28px;
+        font-weight: 700;
+    }
+    .wallet-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .action-button {
+        flex: 1;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+    .action-button:hover {
+        transform: translateY(-3px);
+    }
+    .transaction-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+    .transaction-deposit { background-color: rgba(52, 195, 143, 0.2); color: #34c38f; }
+    .transaction-withdrawal { background-color: rgba(241, 85, 108, 0.2); color: #f1556c; }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .status-pending { background-color: rgba(241, 180, 76, 0.2); color: #f1b44c; }
+    .status-completed { background-color: rgba(52, 195, 143, 0.2); color: #34c38f; }
+    .status-failed { background-color: rgba(241, 85, 108, 0.2); color: #f1556c; }
+    .currency-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+    .icon-btc { background-color: rgba(247, 147, 26, 0.2); color: #f7931a; }
+    .icon-eth { background-color: rgba(98, 126, 234, 0.2); color: #627eea; }
+    .icon-usdt { background-color: rgba(38, 161, 123, 0.2); color: #26a17b; }
+    .withdraw-form label {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <a href="#" class="menu-toggle mr-3"><i class="fas fa-bars"></i></a>
+            <h5 class="mb-0">My Wallet</h5>
+        </div>
+    </div>
+</header>
+
+<!-- Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    {% include 'dashboard/sidebar.html' %}
+    
+    <!-- Main Content -->
+    <div class="dashboard-main">
+    <div class="dashboard-content">
+            <div class="container-fluid py-4">
+        <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="d-none d-lg-block">My Wallet</h4>
+                        <p class="text-muted">Manage your funds, deposits and withdrawals</p>
+                </div>
+            </div>
+            
+                <!-- Wallet Balance -->
+                <div class="row mb-4">
+                    <div class="col-lg-6">
+                        <div class="card wallet-card">
+                            <div class="card-body">
+                                <h5 class="card-title">Available Balance</h5>
+                                <div class="wallet-balance text-primary mb-3">${{ wallet.balance|default:"0.00" }}</div>
+                                <div class="wallet-actions">
+                                    <a href="{% url 'accounts:deposit' %}" class="action-button btn btn-outline-success">
+                                        <i class="fas fa-arrow-down"></i>
+                                        <span>Deposit</span>
+                                    </a>
+                                    <a href="{% url 'accounts:withdraw' %}" class="action-button btn btn-outline-primary">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>Withdraw</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card wallet-card">
+                            <div class="card-body">
+                                <h5 class="card-title">Wallet Summary</h5>
+                                <div class="row mt-3">
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Total Deposited</p>
+                                        <h5 class="mb-3 text-success">${{ total_deposited|default:"0.00" }}</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Total Withdrawn</p>
+                                        <h5 class="mb-3 text-danger">${{ total_withdrawn|default:"0.00" }}</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Total Invested</p>
+                                        <h5 class="mb-3 text-info">${{ total_invested|default:"0.00" }}</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Total Profit</p>
+                                        <h5 class="mb-3 text-warning">${{ total_profit|default:"0.00" }}</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Methods -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card wallet-card">
+                            <div class="card-header bg-white">
+                                <h5 class="card-title mb-0">Payment Methods</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-4 col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="currency-icon icon-btc">
+                                                        <i class="fab fa-bitcoin"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Bitcoin</h6>
+                                                        <small class="text-muted">BTC</small>
+                                                    </div>
+                                                </div>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control form-control-sm" value="{{ user.wallet.address|default:'0x1234...5678' }}" readonly>
+                                                    <div class="input-group-append">
+                                                        <button class="btn btn-sm btn-outline-secondary copy-btn" type="button" data-clipboard-text="{{ user.wallet.address|default:'0x1234...5678' }}">
+                                                            <i class="fas fa-copy"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="currency-icon icon-eth">
+                                                        <i class="fab fa-ethereum"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Ethereum</h6>
+                                                        <small class="text-muted">ETH</small>
+                                                    </div>
+                                                </div>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control form-control-sm" value="{{ user.wallet.address|default:'0x5678...1234' }}" readonly>
+                                                    <div class="input-group-append">
+                                                        <button class="btn btn-sm btn-outline-secondary copy-btn" type="button" data-clipboard-text="{{ user.wallet.address|default:'0x5678...1234' }}">
+                                                            <i class="fas fa-copy"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="currency-icon icon-usdt">
+                                                        <i class="fas fa-dollar-sign"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">USDT (TRC20)</h6>
+                                                        <small class="text-muted">Tether</small>
+                                                    </div>
+                                                </div>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control form-control-sm" value="{{ user.wallet.address|default:'0x9876...4321' }}" readonly>
+                                                    <div class="input-group-append">
+                                                        <button class="btn btn-sm btn-outline-secondary copy-btn" type="button" data-clipboard-text="{{ user.wallet.address|default:'0x9876...4321' }}">
+                                                            <i class="fas fa-copy"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Transactions -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card wallet-card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Recent Transactions</h5>
+                <a href="{% url 'accounts:transactions' %}" class="btn btn-sm btn-link">View All</a>
+            </div>
+                            <div class="card-body p-0">
+                <div class="table-responsive">
+                                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                                <th>Transaction</th>
+                                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                            {% if recent_transactions %}
+                                                {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="transaction-icon transaction-{{ transaction.transaction_type|lower }}">
+                                        {% if transaction.transaction_type == 'DEPOSIT' %}
+                                                                    <i class="fas fa-arrow-down"></i>
+                                        {% elif transaction.transaction_type == 'WITHDRAWAL' %}
+                                                                    <i class="fas fa-arrow-up"></i>
+                                        {% elif transaction.transaction_type == 'INVESTMENT' %}
+                                                                    <i class="fas fa-chart-line"></i>
+                                        {% elif transaction.transaction_type == 'PROFIT' %}
+                                                                    <i class="fas fa-dollar-sign"></i>
+                                        {% elif transaction.transaction_type == 'REFERRAL' %}
+                                                                    <i class="fas fa-user-plus"></i>
+                                        {% endif %}
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-0">{{ transaction.get_transaction_type_display }}</h6>
+                                                                <small class="text-muted">{{ transaction.description|truncatechars:40 }}</small>
+                                                            </div>
+                                                        </div>
+                                    </td>
+                                                    <td>
+                                        {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'PROFIT' or transaction.transaction_type == 'REFERRAL' %}
+                                                            <span class="text-success">+${{ transaction.amount|floatformat:2 }}</span>
+                                                        {% else %}
+                                                            <span class="text-danger">-${{ transaction.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    </td>
+                                                    <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                                                    <td>
+                                                        {% if transaction.status == 'PENDING' %}
+                                                            <span class="status-badge status-pending">Pending</span>
+                                                        {% elif transaction.status == 'COMPLETED' %}
+                                                            <span class="status-badge status-completed">Completed</span>
+                                        {% elif transaction.status == 'FAILED' %}
+                                                            <span class="status-badge status-failed">Failed</span>
+                                                        {% elif transaction.status == 'CANCELLED' %}
+                                                            <span class="status-badge status-cancelled">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                                    <td colspan="4" class="text-center py-4">
+                                                        <i class="fas fa-exchange-alt fa-2x text-muted mb-2"></i>
+                                                        <p class="mb-0">No recent transactions found.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal fade" id="withdrawModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Withdraw Funds</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="withdraw-form" action="{% url 'accounts:withdraw' %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="withdraw_amount">Amount</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            <input type="number" class="form-control" id="withdraw_amount" name="amount" min="10" step="0.01" required>
+                        </div>
+                        <small class="form-text text-muted">Minimum withdrawal: $10.00</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment_method">Payment Method</label>
+                        <select class="form-control" id="payment_method" name="payment_method" required>
+                            <option value="">Select payment method</option>
+                            <option value="BITCOIN">Bitcoin</option>
+                            <option value="ETHEREUM">Ethereum</option>
+                            <option value="USDT">USDT (TRC20)</option>
+                            <option value="BANK">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wallet_address">Wallet Address</label>
+                        <input type="text" class="form-control" id="wallet_address" name="wallet_address" placeholder="Enter your wallet address">
+                        <small class="form-text text-muted">For crypto withdrawals only</small>
+                    </div>
+                    <div id="bank_details" class="d-none">
+                        <div class="form-group">
+                            <label for="bank_name">Bank Name</label>
+                            <input type="text" class="form-control" id="bank_name" name="bank_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="account_number">Account Number</label>
+                            <input type="text" class="form-control" id="account_number" name="account_number">
+                        </div>
+                        <div class="form-group">
+                            <label for="account_name">Account Name</label>
+                            <input type="text" class="form-control" id="account_name" name="account_name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">Submit Withdrawal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.8/dist/clipboard.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Initialize clipboard.js
+        var clipboard = new ClipboardJS('.copy-btn');
+        
+        clipboard.on('success', function(e) {
+            $(e.trigger).tooltip({
+                title: 'Copied!',
+                placement: 'top',
+                trigger: 'manual'
+            }).tooltip('show');
+            
+            setTimeout(function() {
+                $(e.trigger).tooltip('hide');
+            }, 1000);
+            
+            e.clearSelection();
+        });
+        
+        // Show/hide bank details based on payment method selection
+        $('#payment_method').change(function() {
+            if ($(this).val() === 'BANK') {
+                $('#bank_details').removeClass('d-none');
+                $('#wallet_address').parent().addClass('d-none');
+            } else {
+                $('#bank_details').addClass('d-none');
+                $('#wallet_address').parent().removeClass('d-none');
+            }
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Investments - NFT Investment Platform{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">My Investments</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <div class="row mb-4">
+                    <div class="col-12 d-flex justify-content-between align-items-center">
+                        <h4 class="d-none d-lg-block">My Investments</h4>
+                        <div>
+                            <a href="{% url 'investments:plans' %}" class="btn btn-primary">
+                                <i class="fas fa-plus-circle me-2"></i>New Investment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Summary Cards -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-primary-soft rounded-circle me-3">
+                                        <i class="fas fa-money-bill-wave text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Total Invested</h6>
+                                        <h3 class="mb-0">${{ total_invested|floatformat:2 }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-success-soft rounded-circle me-3">
+                                        <i class="fas fa-chart-line text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Total Profit</h6>
+                                        <h3 class="mb-0">${{ total_profit|floatformat:2 }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-info-soft rounded-circle me-3">
+                                        <i class="fas fa-file-contract text-info"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Active Investments</h6>
+                                        <h3 class="mb-0">{{ active_investments.count }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Investment Table -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Investment History</h5>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary active" data-filter="all">All</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="active">Active</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="completed">Completed</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="pending">Pending</button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Profit</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if investments %}
+                                        {% for investment in investments %}
+                                        <tr class="investment-row" data-status="{{ investment.status|lower }}">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="me-3 investment-icon rounded-circle">
+                                                        <i class="fas fa-chart-pie"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">{{ investment.plan.name }}</h6>
+                                                        <small class="text-muted">{{ investment.plan.roi }}% ROI</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>${{ investment.amount|floatformat:2 }}</td>
+                                            <td>{{ investment.start_date|date:"M d, Y"|default:"-" }}</td>
+                                            <td>{{ investment.end_date|date:"M d, Y"|default:"-" }}</td>
+                                            <td>${{ investment.total_profit|floatformat:2 }}</td>
+                                            <td>
+                                                {% if investment.status == 'ACTIVE' %}
+                                                    <span class="badge bg-success">Active</span>
+                                                {% elif investment.status == 'COMPLETED' %}
+                                                    <span class="badge bg-primary">Completed</span>
+                                                {% elif investment.status == 'PENDING' %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% elif investment.status == 'CANCELLED' %}
+                                                    <span class="badge bg-danger">Cancelled</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ investment.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#investmentModal{{ investment.id }}">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center py-5">
+                                                <div class="empty-state">
+                                                    <img src="{% static 'images/empty-investments.svg' %}" alt="No Investments" class="mb-3" style="width: 150px;">
+                                                    <h5>No Investments Found</h5>
+                                                    <p class="text-muted">You haven't made any investments yet.</p>
+                                                    <a href="{% url 'investments:plans' %}" class="btn btn-primary mt-3">Explore Investment Plans</a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Investment Detail Modals -->
+{% for investment in investments %}
+<div class="modal fade" id="investmentModal{{ investment.id }}" tabindex="-1" aria-labelledby="investmentModalLabel{{ investment.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="investmentModalLabel{{ investment.id }}">Investment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Investment ID</h6>
+                            <p class="mb-0">{{ investment.investment_id }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Plan</h6>
+                            <p class="mb-0">{{ investment.plan.name }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Amount</h6>
+                            <p class="mb-0">${{ investment.amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Status</h6>
+                            <p class="mb-0">
+                                {% if investment.status == 'ACTIVE' %}
+                                    <span class="badge bg-success">Active</span>
+                                {% elif investment.status == 'COMPLETED' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif investment.status == 'PENDING' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif investment.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ investment.status }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Created On</h6>
+                            <p class="mb-0">{{ investment.created_at|date:"F j, Y H:i" }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Start Date</h6>
+                            <p class="mb-0">{{ investment.start_date|date:"F j, Y"|default:"-" }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">End Date</h6>
+                            <p class="mb-0">{{ investment.end_date|date:"F j, Y"|default:"-" }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Total Profit</h6>
+                            <p class="mb-0">${{ investment.total_profit|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6>Profit History</h6>
+                    {% if investment.profits.all %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for profit in investment.profits.all %}
+                                    <tr>
+                                        <td>{{ profit.profit_date|date:"M d, Y" }}</td>
+                                        <td>${{ profit.amount|floatformat:2 }}</td>
+                                        <td>
+                                            {% if profit.is_paid %}
+                                                <span class="badge bg-success">Paid</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No profit records found for this investment.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .investment-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(108, 92, 231, 0.1);
+        color: #6c5ce7;
+    }
+    
+    .bg-primary-soft {
+        background-color: rgba(108, 92, 231, 0.1);
+    }
+    
+    .bg-success-soft {
+        background-color: rgba(46, 204, 113, 0.1);
+    }
+    
+    .bg-info-soft {
+        background-color: rgba(52, 152, 219, 0.1);
+    }
+    
+    .text-primary {
+        color: #6c5ce7 !important;
+    }
+    
+    .text-success {
+        color: #2ecc71 !important;
+    }
+    
+    .text-info {
+        color: #3498db !important;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .empty-state {
+        padding: 2rem;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter investments by status
+        const filterButtons = document.querySelectorAll('[data-filter]');
+        const investmentRows = document.querySelectorAll('.investment-row');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                // Show/hide rows based on filter
+                investmentRows.forEach(row => {
+                    if (filter === 'all' || row.getAttribute('data-status') === filter) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %} 

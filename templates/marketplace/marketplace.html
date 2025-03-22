@@ -1,0 +1,465 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NFT Marketplace - Innepion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .marketplace-hero {
+        background: linear-gradient(120deg, #6c5ce7, #a29bfe);
+        padding: 100px 0 80px;
+        margin-bottom: 60px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .marketplace-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('{% static "images/pattern-dots.svg" %}');
+        opacity: 0.1;
+    }
+    
+    .marketplace-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 20px;
+    }
+    
+    .hero-description {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 30px;
+        max-width: 600px;
+    }
+    
+    .marketplace-container {
+        margin-bottom: 60px;
+    }
+    
+    .category-filter {
+        margin-bottom: 40px;
+    }
+    
+    .category-filter .btn {
+        padding: 8px 15px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        border-radius: 30px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .nft-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+    
+    .nft-card {
+        background-color: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .nft-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .nft-image-container {
+        position: relative;
+        padding-top: 100%;
+        overflow: hidden;
+    }
+    
+    .nft-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .nft-card:hover .nft-image {
+        transform: scale(1.05);
+    }
+    
+    .nft-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(108, 92, 231, 0.9);
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 30px;
+        z-index: 2;
+    }
+    
+    .nft-content {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .nft-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #2d3748;
+    }
+    
+    .nft-category {
+        font-size: 0.85rem;
+        color: #6c5ce7;
+        margin-bottom: 15px;
+    }
+    
+    .nft-creator {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .creator-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 10px;
+    }
+    
+    .creator-name {
+        font-size: 0.85rem;
+        color: #718096;
+    }
+    
+    .nft-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #f7fafc;
+        padding-top: 15px;
+        margin-top: auto;
+    }
+    
+    .nft-price {
+        display: flex;
+        align-items: center;
+    }
+    
+    .eth-icon {
+        width: 15px;
+        height: 15px;
+        margin-right: 5px;
+    }
+    
+    .price-amount {
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .featured-section {
+        margin-bottom: 60px;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: #2d3748;
+    }
+    
+    .featured-nft {
+        position: relative;
+        height: 400px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .featured-nft-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .featured-nft-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 30px;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        color: white;
+    }
+    
+    .featured-nft-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .featured-nft-price {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+    
+    @media (max-width: 1199.98px) {
+        .nft-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 991.98px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .nft-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 767.98px) {
+        .marketplace-hero {
+            padding: 80px 0 60px;
+        }
+        
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .featured-nft {
+            height: 300px;
+        }
+    }
+    
+    @media (max-width: 575.98px) {
+        .nft-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Marketplace Hero Section -->
+<section class="marketplace-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 marketplace-hero-content">
+                <h1 class="hero-title">Discover, Collect & Sell Extraordinary NFTs</h1>
+                <p class="hero-description">Explore the best digital art and collectibles on our NFT marketplace platform.</p>
+                <div class="d-flex flex-wrap">
+                    <a href="#nft-explore" class="btn btn-light btn-lg me-3 mb-3">Explore NFTs</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'marketplace:my_nfts' %}" class="btn btn-outline-light btn-lg mb-3">My Collection</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={% url 'marketplace:home' %}" class="btn btn-outline-light btn-lg mb-3">Connect Wallet</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <img src="{% static 'images/hero-nft.svg' %}" alt="Hero NFT" class="img-fluid">
+            </div>
+        </div>
+                    </div>
+</section>
+
+        <!-- Featured NFTs Section -->
+<section class="featured-section">
+    <div class="container">
+        <h2 class="section-title">Featured NFTs</h2>
+        <div class="row">
+            {% for feature in featured_nfts %}
+            <div class="col-lg-4 mb-4">
+                <div class="featured-nft">
+                    <img src="{{ feature.image.url }}" alt="{{ feature.name }}" class="featured-nft-img">
+                    <div class="featured-nft-overlay">
+                        <span class="badge bg-primary mb-2">Featured</span>
+                        <h3 class="featured-nft-title">{{ feature.name }}</h3>
+                        <div class="featured-nft-price">
+                            <img src="{% static 'images/eth-icon.svg' %}" alt="ETH" class="eth-icon me-2">
+                            ${{ feature.price|floatformat:2 }}
+                        </div>
+                        <a href="{% url 'marketplace:nft_detail' feature.id %}" class="btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                <p>No featured NFTs available at the moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+</section>
+
+<!-- NFT Marketplace Section -->
+<section class="marketplace-container" id="nft-explore">
+    <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Explore NFTs</h2>
+            <div class="d-none d-md-block">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Search NFTs..." id="nftSearch">
+                    <button class="btn btn-primary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <button type="button" class="btn btn-primary filter-btn active" data-filter="all">All</button>
+            {% for category in categories %}
+            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="{{ category.id }}">{{ category.name }}</button>
+            {% endfor %}
+        </div>
+        
+        <!-- NFT Grid -->
+        <div class="nft-grid">
+            {% for nft in nfts %}
+            <div class="nft-item" data-category="{{ nft.category.id }}">
+                <div class="nft-card">
+                    <div class="nft-image-container">
+                        <img src="{{ nft.image.url }}" alt="{{ nft.name }}" class="nft-image">
+                        {% if nft.status == 'AVAILABLE' %}
+                        <div class="nft-badge">Available</div>
+                        {% endif %}
+                    </div>
+                    <div class="nft-content">
+                        <h3 class="nft-title">{{ nft.name }}</h3>
+                        <div class="nft-category">{{ nft.category.name }}</div>
+                        <div class="nft-creator">
+                            {% if nft.creator.profile.profile_picture %}
+                            <img src="{{ nft.creator.profile.profile_picture.url }}" alt="{{ nft.creator.username }}" class="creator-avatar">
+                            {% else %}
+                            <img src="{% static 'images/user-placeholder.svg' %}" alt="{{ nft.creator.username }}" class="creator-avatar">
+                            {% endif %}
+                            <span class="creator-name">by {{ nft.creator.username }}</span>
+                        </div>
+                        <div class="nft-footer">
+                                <div class="nft-price">
+                                <img src="{% static 'images/eth-icon.svg' %}" alt="ETH" class="eth-icon">
+                                <span class="price-amount">${{ nft.price|floatformat:2 }}</span>
+                            </div>
+                            <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                </div>
+                <h3>No NFTs Available</h3>
+                <p class="text-muted">There are no NFTs available at the moment. Please check back later.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="d-flex justify-content-center mt-5">
+            <nav aria-label="NFT pagination">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&laquo;</span>
+                    </li>
+                    {% endif %}
+
+                    {% for i in paginator.page_range %}
+                    {% if page_obj.number == i %}
+                    <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&raquo;</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+                        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Filter functionality
+        $('.filter-btn').on('click', function() {
+            $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+            $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+            
+            const category = $(this).data('filter');
+            
+            if (category === 'all') {
+                $('.nft-item').show();
+            } else {
+                $('.nft-item').hide();
+                $(`.nft-item[data-category="${category}"]`).show();
+            }
+        });
+        
+        // Search functionality
+        $('#nftSearch').on('keyup', function() {
+            const searchTerm = $(this).val().toLowerCase();
+            
+            $('.nft-item').each(function() {
+                const nftTitle = $(this).find('.nft-title').text().toLowerCase();
+                const nftCategory = $(this).find('.nft-category').text().toLowerCase();
+                
+                if (nftTitle.includes(searchTerm) || nftCategory.includes(searchTerm)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %} 

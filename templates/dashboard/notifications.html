@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - NFT Investment Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <!-- Mobile Header -->
+        <div class="mobile-header d-lg-none">
+            <button class="btn mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="mobile-logo">
+                <img src="{% static 'images/logo.svg' %}" alt="Logo" height="40">
+            </div>
+            <div class="mobile-user-menu">
+                <div class="dropdown">
+                    <button class="btn dropdown-toggle" type="button" id="mobileUserMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="mobileUserMenu">
+                        <li><a class="dropdown-item" href="{% url 'dashboard:profile' %}">My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:notifications' %}">Notifications</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="dashboard-title">Notifications</h1>
+                
+                <div>
+                    {% if notifications %}
+                    <a href="{% url 'dashboard:mark_all_notifications_read' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-check-double me-2"></i>Mark All as Read
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="notification-list">
+                        {% if notifications %}
+                            {% for notification in notifications %}
+                                <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                                    <div class="notification-icon">
+                                        {% if notification.notification_type == 'INVESTMENT' %}
+                                            <i class="fas fa-chart-line"></i>
+                                        {% elif notification.notification_type == 'PROFIT' %}
+                                            <i class="fas fa-coins"></i>
+                                        {% elif notification.notification_type == 'WITHDRAWAL' %}
+                                            <i class="fas fa-arrow-up"></i>
+                                        {% elif notification.notification_type == 'DEPOSIT' %}
+                                            <i class="fas fa-arrow-down"></i>
+                                        {% elif notification.notification_type == 'NFT' %}
+                                            <i class="fas fa-image"></i>
+                                        {% elif notification.notification_type == 'REFERRAL' %}
+                                            <i class="fas fa-users"></i>
+                                        {% else %}
+                                            <i class="fas fa-bell"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-header">
+                                            <h6 class="notification-title">{{ notification.title }}</h6>
+                                            <small class="notification-time">{{ notification.created_at|timesince }} ago</small>
+                                        </div>
+                                        <p class="notification-message">{{ notification.message }}</p>
+                                    </div>
+                                    <div class="notification-actions">
+                                        {% if not notification.is_read %}
+                                            <a href="{% url 'dashboard:mark_notification_read' notification.id %}" class="btn btn-sm btn-light" title="Mark as Read">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <div class="mb-3">
+                                    <i class="fas fa-bell-slash fa-4x text-muted"></i>
+                                </div>
+                                <h4>No Notifications</h4>
+                                <p class="text-muted">You don't have any notifications at the moment.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-list {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    
+    .notification-item.unread {
+        background-color: rgba(108, 92, 231, 0.05);
+    }
+    
+    .notification-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #6c5ce7;
+    }
+    
+    .notification-content {
+        flex: 1;
+    }
+    
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+    
+    .notification-title {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    .notification-time {
+        color: #6c757d;
+    }
+    
+    .notification-message {
+        margin: 0;
+        color: #495057;
+    }
+    
+    .notification-actions {
+        margin-left: 15px;
+    }
+</style>
+{% endblock %} 

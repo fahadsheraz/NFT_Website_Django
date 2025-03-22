@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Referrals - NFTVest{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-content">
+        <div class="dashboard-header mb-2">
+            <h1 class="dashboard-title">Referral Program</h1>
+        </div>
+        
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body py-2">
+                        <h5 class="dashboard-card-title mb-1">Your Referral Link</h5>
+                        <p class="card-text small mb-2">Share this link with your friends and earn commissions when they invest!</p>
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-sm" value="{{ request.scheme }}://{{ request.get_host }}/accounts/referral/{{ user_profile.referral_code }}/" id="referralLink" readonly>
+                            <button class="btn btn-primary btn-sm" type="button" onclick="copyReferralLink()">Copy Link</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Stats -->
+        <div class="row mb-2">
+            <div class="col-md-4 mb-2 mb-md-0">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body text-center py-2">
+                        <div class="mb-1">
+                            <i class="fas fa-users fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="dashboard-card-title mb-0">Total Referrals</h5>
+                        <h2 class="mb-0">{{ direct_referrals.count }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-2 mb-md-0">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body text-center py-2">
+                        <div class="mb-1">
+                            <i class="fas fa-coins fa-2x text-warning"></i>
+                        </div>
+                        <h5 class="dashboard-card-title mb-0">Total Earnings</h5>
+                        <h2 class="mb-0 text-success">${{ total_earnings|floatformat:2 }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body text-center py-2">
+                        <div class="mb-1">
+                            <i class="fas fa-link fa-2x text-info"></i>
+                        </div>
+                        <h5 class="dashboard-card-title mb-0">Referral Code</h5>
+                        <h2 class="mb-0">{{ user_profile.referral_code }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Tiers -->
+        <div class="dashboard-card commission-card">
+            <div class="dashboard-card-header py-1 bg-gradient-dark">
+                <h5 class="dashboard-card-title text-white">Referral Commission Tiers</h5>
+            </div>
+            <div class="dashboard-card-body p-0">
+                <div class="commission-tiers">
+                    <div class="tier-item">
+                        <div class="tier-percentage text-primary">{{ level1_percentage }}%</div>
+                        <div class="tier-label">Direct referrals</div>
+                        <div class="tier-users">
+                            <span class="badge bg-primary">{{ direct_referrals.count }} users</span>
+                        </div>
+                    </div>
+                    <div class="tier-item">
+                        <div class="tier-percentage text-info">{{ level2_percentage }}%</div>
+                        <div class="tier-label">Friends of friends</div>
+                        <div class="tier-users">
+                            <span class="badge bg-info">{{ level2_referrals.count }} users</span>
+                        </div>
+                    </div>
+                    <div class="tier-item">
+                        <div class="tier-percentage text-success">{{ level3_percentage }}%</div>
+                        <div class="tier-label">Extended network</div>
+                        <div class="tier-users">
+                            <span class="badge bg-success">{{ level3_referrals.count }} users</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <!-- Referral List -->
+            <div class="col-md-6 mb-2">
+                <div class="dashboard-card hover-card">
+                    <div class="dashboard-card-header py-1">
+                        <h5 class="dashboard-card-title">Your Referrals</h5>
+                    </div>
+                    <div class="dashboard-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Joined Date</th>
+                                        <th>Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if direct_referrals %}
+                                        {% for referral in direct_referrals %}
+                                        <tr>
+                                            <td>{{ referral.user.username }}</td>
+                                            <td>{{ referral.created_at|date:"M d, Y" }}</td>
+                                            <td><span class="badge bg-primary">Level 1</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% for referral in level2_referrals %}
+                                        <tr>
+                                            <td>{{ referral.user.username }}</td>
+                                            <td>{{ referral.created_at|date:"M d, Y" }}</td>
+                                            <td><span class="badge bg-info">Level 2</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% for referral in level3_referrals %}
+                                        <tr>
+                                            <td>{{ referral.user.username }}</td>
+                                            <td>{{ referral.created_at|date:"M d, Y" }}</td>
+                                            <td><span class="badge bg-success">Level 3</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="3" class="text-center py-2">
+                                                <p class="mb-0 small">You haven't referred anyone yet. Share your referral link to get started!</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Referral Bonuses -->
+            <div class="col-md-6 mb-2">
+                <div class="dashboard-card hover-card">
+                    <div class="dashboard-card-header py-1">
+                        <h5 class="dashboard-card-title">Referral Bonuses</h5>
+                    </div>
+                    <div class="dashboard-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Referred User</th>
+                                        <th>Level</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if referral_bonuses %}
+                                        {% for bonus in referral_bonuses %}
+                                        <tr>
+                                            <td>{{ bonus.referred_user.username }}</td>
+                                            <td><span class="badge {% if bonus.level == 1 %}bg-primary{% elif bonus.level == 2 %}bg-info{% else %}bg-success{% endif %}">Level {{ bonus.level }}</span></td>
+                                            <td class="text-success">${{ bonus.amount|floatformat:2 }}</td>
+                                            <td>{{ bonus.created_at|date:"M d, Y" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-2">
+                                                <p class="mb-0 small">No referral bonuses yet. Invite friends to start earning!</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hide the default header and footer when in dashboard */
+    .header, .footer {
+        display: none;
+    }
+    
+    body {
+        background-color: #f8f9fa;
+        padding: 0;
+        margin: 0;
+        overflow-x: hidden;
+    }
+    
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    
+    .dashboard-content {
+        flex: 1;
+        padding: 10px;
+        margin-left: 280px;
+        transition: all 0.3s ease;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .dashboard-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0;
+        color: #1a2035;
+    }
+    
+    .dashboard-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+        margin-bottom: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .dashboard-card .commission-card{
+        height: none;
+
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .commission-card {
+        margin-bottom: 20px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .dashboard-card-header {
+        padding: 8px 12px;
+        border-bottom: 1px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .dashboard-card-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a2035;
+    }
+    
+    .dashboard-card-body {
+        padding: 10px;
+    }
+    
+    /* New styles for commission tiers */
+    .bg-gradient-dark {
+        background: linear-gradient(45deg, #1a2035, #2d3748);
+    }
+    
+    .commission-tiers {
+        display: flex;
+        width: 100%;
+        border-bottom: 1px solid #f1f1f1;
+    }
+    
+    .tier-item {
+        flex: 1;
+        text-align: center;
+        padding: 15px 5px;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+    
+    .tier-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .tier-item:not(:last-child):after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 20%;
+        height: 60%;
+        width: 1px;
+        background-color: #e9ecef;
+    }
+    
+    .tier-percentage {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+    
+    .tier-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+    
+    .tier-users {
+        font-size: 0.8rem;
+    }
+    
+    .table th, .table td {
+        padding: 6px 8px;
+        vertical-align: middle;
+        font-size: 0.85rem;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    @media (max-width: 991.98px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyReferralLink() {
+    var copyText = document.getElementById("referralLink");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    document.execCommand("copy");
+    
+    // Show a temporary "Copied!" message
+    var button = document.querySelector("button[onclick='copyReferralLink()']");
+    var originalText = button.textContent;
+    button.textContent = "Copied!";
+    setTimeout(function() {
+        button.textContent = originalText;
+    }, 2000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Make sure the sidebar toggle functionality works
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const dashboardSidebar = document.querySelector('.dashboard-sidebar');
+    
+    function toggleSidebar() {
+        dashboardSidebar.classList.toggle('show');
+        sidebarOverlay.classList.toggle('show');
+        document.body.classList.toggle('sidebar-open');
+    }
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', toggleSidebar);
+    }
+    
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+    }
+});
+</script>
+{% endblock %} 

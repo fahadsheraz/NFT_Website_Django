@@ -1,0 +1,552 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Deposit Funds - NFTVest{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove duplicate styles that are now in the global CSS file */
+    
+    /* Payment method specific colors */
+    .payment-method-card[data-method="BITCOIN"] .payment-method-icon { color: #f7931a; }
+    .payment-method-card[data-method="ETHEREUM"] .payment-method-icon { color: #627eea; }
+    .payment-method-card[data-method="USDT"] .payment-method-icon { color: #26a17b; }
+    .payment-method-card[data-method="BANK"] .payment-method-icon { color: #3b7ddd; }
+    
+    .payment-method-card.active[data-method="BITCOIN"] .payment-method-icon { background-color: #f7931a; }
+    .payment-method-card.active[data-method="ETHEREUM"] .payment-method-icon { background-color: #627eea; }
+    .payment-method-card.active[data-method="USDT"] .payment-method-icon { background-color: #26a17b; }
+    .payment-method-card.active[data-method="BANK"] .payment-method-icon { background-color: #3b7ddd; }
+    
+    .crypto-icon {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .qr-code-container {
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .qr-code-image {
+        max-width: 200px;
+    }
+    
+    /* Dashboard container structure */
+    .dashboard-container {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 0;
+        padding-bottom: 0;
+        display: flex;
+        min-height: 100vh;
+    }
+    
+    /* Dashboard content styling */
+    .dashboard-main {
+        flex: 1;
+        width: 100%;
+    }
+    
+    .dashboard-content {
+        padding: 30px;
+        width: 100%;
+    }
+    
+    /* Responsive adjustments */
+    @media (min-width: 992px) {
+        .dashboard-main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+        }
+    }
+    
+    @media (max-width: 991.98px) {
+        .dashboard-main {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">Deposit Funds</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <!-- Dashboard header -->
+        <div class="dashboard-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h2 class="dashboard-title">Deposit Funds</h2>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex">
+                            <a href="{% url 'accounts:withdraw' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-up me-2"></i>Withdraw
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <!-- Balance Card -->
+                <div class="row mb-4">
+                    <div class="col-lg-4">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-wallet fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="mb-2">Current Balance</h5>
+                                <h2 class="mb-3 text-success">${{ request.user.profile.balance|floatformat:2 }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deposit Methods -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title">Select Payment Method</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-4">
+                                        <div class="payment-method-card active" data-method="BITCOIN">
+                                            <div class="payment-method-icon">
+                                                <i class="fab fa-bitcoin"></i>
+                                            </div>
+                                            <h5>Bitcoin</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-4">
+                                        <div class="payment-method-card" data-method="ETHEREUM">
+                                            <div class="payment-method-icon">
+                                                <i class="fab fa-ethereum"></i>
+                                            </div>
+                                            <h5>Ethereum</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-4">
+                                        <div class="payment-method-card" data-method="USDT">
+                                            <div class="payment-method-icon">
+                                                <img src="{% static 'images/usdt.svg' %}" alt="USDT" class="crypto-icon">
+                                            </div>
+                                            <h5>USDT</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-4">
+                                        <div class="payment-method-card" data-method="BANK">
+                                            <div class="payment-method-icon">
+                                                <i class="fas fa-university"></i>
+                                            </div>
+                                            <h5>Bank Transfer</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deposit Form -->
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Deposit Details</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <form id="deposit-form" method="post" action="{% url 'accounts:deposit' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" id="payment_method" value="BITCOIN">
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label for="amount" class="form-label">Amount (USD) <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="amount" name="amount" min="50" step="1" required>
+                                    </div>
+                                    <small class="text-muted">Minimum deposit: $50</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-4">
+                                    <label for="crypto_amount" class="form-label">Estimated Crypto Amount</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text crypto-symbol">BTC</span>
+                                        <input type="text" class="form-control" id="crypto_amount" readonly>
+                                    </div>
+                                    <small class="text-muted">Exchange rate: <span id="exchange-rate">1 BTC = $28,500 USD</span></small>
+                                </div>
+                            </div>
+                            
+                            <div id="payment-details" class="mb-4">
+                                <div class="alert alert-info payment-info bitcoin-info">
+                                    <h5 class="alert-heading"><i class="fab fa-bitcoin me-2"></i>Bitcoin Deposit Information</h5>
+                                    <p>Please send the exact amount to the platform wallet address below. Your account will be credited after 1 confirmation.</p>
+                                    
+                                    <div class="row align-items-center mt-4">
+                                        <div class="col-md-7">
+                                            <div class="form-group">
+                                                <label for="wallet-address-btc"><strong>Bitcoin Wallet Address</strong></label>
+                                                <div class="input-group mb-3">
+                                                    <input type="text" class="form-control" id="wallet-address-btc" value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" readonly>
+                                                    <button class="btn btn-primary" type="button" onclick="copyToClipboard('wallet-address-btc')">
+                                                        <i class="fas fa-copy me-2"></i>Copy
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted mt-2 d-block">This is the official platform Bitcoin address for deposits.</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5 text-center">
+                                            <div class="qr-code-container">
+                                                <h6 class="mb-2">Scan Bitcoin Wallet Address</h6>
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" alt="Bitcoin Wallet QR Code" class="img-fluid qr-code-image">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info payment-info ethereum-info" style="display: none;">
+                                    <h5 class="alert-heading"><i class="fab fa-ethereum me-2"></i>Ethereum Deposit Information</h5>
+                                    <p>Please send the exact amount to the platform wallet address below. Your account will be credited after 3 confirmations.</p>
+                                    
+                                    <div class="row align-items-center mt-4">
+                                        <div class="col-md-7">
+                                            <div class="form-group">
+                                                <label for="wallet-address-eth"><strong>Ethereum Wallet Address</strong></label>
+                                                <div class="input-group mb-3">
+                                                    <input type="text" class="form-control" id="wallet-address-eth" value="0x742d35Cc6634C0532925a3b844Bc454e4438f44e" readonly>
+                                                    <button class="btn btn-primary" type="button" onclick="copyToClipboard('wallet-address-eth')">
+                                                        <i class="fas fa-copy me-2"></i>Copy
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted mt-2 d-block">This is the official platform Ethereum address for deposits.</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5 text-center">
+                                            <div class="qr-code-container">
+                                                <h6 class="mb-2">Scan Ethereum Wallet Address</h6>
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=0x742d35Cc6634C0532925a3b844Bc454e4438f44e" alt="Ethereum Wallet QR Code" class="img-fluid qr-code-image">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info payment-info usdt-info" style="display: none;">
+                                    <h5 class="alert-heading"><img src="{% static 'images/usdt.svg' %}" alt="USDT" class="crypto-icon me-2"> USDT Deposit Information</h5>
+                                    <p>Please send the exact amount to the platform wallet address below (Tether on Ethereum/TRC20 network). Your account will be credited after 2 confirmations.</p>
+                                    
+                                    <div class="row align-items-center mt-4">
+                                        <div class="col-md-7">
+                                            <div class="form-group">
+                                                <label for="wallet-address-usdt"><strong>USDT Wallet Address</strong></label>
+                                                <div class="input-group mb-3">
+                                                    <input type="text" class="form-control" id="wallet-address-usdt" value="TExt13mMkn87ySUhG6z8wJXY9qdEMpMN5x" readonly>
+                                                    <button class="btn btn-primary" type="button" onclick="copyToClipboard('wallet-address-usdt')">
+                                                        <i class="fas fa-copy me-2"></i>Copy
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted mt-2 d-block">This is the official platform USDT address for deposits (TRC20 Network).</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5 text-center">
+                                            <div class="qr-code-container">
+                                                <h6 class="mb-2">Scan USDT Wallet Address</h6>
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TExt13mMkn87ySUhG6z8wJXY9qdEMpMN5x" alt="USDT Wallet QR Code" class="img-fluid qr-code-image">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info payment-info bank-info" style="display: none;">
+                                    <h5 class="alert-heading"><i class="fas fa-university me-2"></i>Bank Transfer Information</h5>
+                                    <p>Please make a bank transfer using the details below. Your account will be credited once we verify your payment.</p>
+                                    
+                                    <div class="mt-4">
+                                        <div class="row mb-2">
+                                            <div class="col-md-4"><strong>Bank Name:</strong></div>
+                                            <div class="col-md-8">International Finance Bank</div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-4"><strong>Account Name:</strong></div>
+                                            <div class="col-md-8">Innepion NFT Platform Ltd</div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-4"><strong>Account Number:</strong></div>
+                                            <div class="col-md-8">8745209631</div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-4"><strong>SWIFT Code:</strong></div>
+                                            <div class="col-md-8">INFBUSN1XXX</div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-4"><strong>Reference:</strong></div>
+                                            <div class="col-md-8">Your Username ({{ request.user.username }})</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Important:</strong> Make sure to use the correct deposit method and address. Sending to the wrong address may result in permanent loss of funds.
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <label for="transaction_id" class="form-label">Transaction ID / Reference <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="transaction_id" name="transaction_id" placeholder="Enter transaction ID" required>
+                                <small class="text-muted">Enter the transaction ID or reference number from your payment</small>
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <label for="proof_screenshot" class="form-label">Payment Proof / Screenshot <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" id="proof_screenshot" name="proof_screenshot" accept="image/*" required>
+                                <small class="text-muted">Upload a screenshot of your payment confirmation</small>
+                                <div class="mt-3">
+                                    <img id="proof_preview" src="#" alt="Payment proof preview" class="img-fluid rounded border" style="max-height: 200px; display: none;">
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-check-circle me-2"></i>Confirm Deposit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Recent Deposits -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Recent Deposits</h5>
+                        <a href="{% url 'accounts:transactions' %}" class="btn btn-sm btn-link">View All Transactions</a>
+                    </div>
+                    <div class="dashboard-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Payment Method</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_deposits %}
+                                        {% for deposit in recent_deposits %}
+                                        <tr>
+                                            <td>{{ deposit.created_at|date:"M d, Y H:i" }}</td>
+                                            <td class="text-success fw-bold">${{ deposit.amount|floatformat:2 }}</td>
+                                            <td>
+                                                {% if deposit.payment_method == 'BITCOIN' %}
+                                                    <span class="badge bg-warning text-dark">Bitcoin</span>
+                                                {% elif deposit.payment_method == 'ETHEREUM' %}
+                                                    <span class="badge bg-primary">Ethereum</span>
+                                                {% elif deposit.payment_method == 'USDT' %}
+                                                    <span class="badge bg-success">USDT</span>
+                                                {% elif deposit.payment_method == 'BANK' %}
+                                                    <span class="badge bg-info">Bank Transfer</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ deposit.payment_method }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if deposit.status == 'COMPLETED' %}
+                                                    <span class="badge bg-success">Completed</span>
+                                                {% elif deposit.status == 'PENDING' %}
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                {% elif deposit.status == 'FAILED' %}
+                                                    <span class="badge bg-danger">Failed</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ deposit.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-coins fa-3x text-muted"></i>
+                                                </div>
+                                                <p class="mb-0">No deposits found.</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Exchange rates
+        const exchangeRates = {
+            'BITCOIN': 28500, // 1 BTC = $28,500
+            'ETHEREUM': 1850,  // 1 ETH = $1,850
+            'USDT': 1,         // 1 USDT = $1
+            'BANK': 1          // 1:1 for bank transfers
+        };
+        
+        // Update crypto amount when USD amount changes
+        const amountInput = document.getElementById('amount');
+        const cryptoAmountInput = document.getElementById('crypto_amount');
+        const exchangeRateText = document.getElementById('exchange-rate');
+        
+        function updateCryptoAmount() {
+            const usdAmount = parseFloat(amountInput.value) || 0;
+            const method = document.getElementById('payment_method').value;
+            const rate = exchangeRates[method];
+            const cryptoAmount = usdAmount / rate;
+            
+            // Format based on crypto type
+            let formattedAmount;
+            if (method === 'BITCOIN') {
+                formattedAmount = cryptoAmount.toFixed(8);
+                exchangeRateText.textContent = '1 BTC = $28,500 USD';
+            } else if (method === 'ETHEREUM') {
+                formattedAmount = cryptoAmount.toFixed(6);
+                exchangeRateText.textContent = '1 ETH = $1,850 USD';
+            } else if (method === 'USDT') {
+                formattedAmount = cryptoAmount.toFixed(2);
+                exchangeRateText.textContent = '1 USDT = $1 USD';
+            } else {
+                formattedAmount = usdAmount.toFixed(2);
+                exchangeRateText.textContent = '1:1 exchange rate';
+            }
+            
+            cryptoAmountInput.value = formattedAmount;
+        }
+        
+        amountInput.addEventListener('input', updateCryptoAmount);
+        
+        // Payment method selection
+        const paymentMethods = document.querySelectorAll('.payment-method-card');
+        const paymentMethodInput = document.getElementById('payment_method');
+        const cryptoSymbol = document.querySelector('.crypto-symbol');
+        
+        paymentMethods.forEach(method => {
+            method.addEventListener('click', function() {
+                // Remove active class from all methods
+                paymentMethods.forEach(m => m.classList.remove('active'));
+                
+                // Add active class to clicked method
+                this.classList.add('active');
+                
+                // Update hidden input
+                const methodValue = this.dataset.method;
+                paymentMethodInput.value = methodValue;
+                
+                // Update crypto symbol
+                if (methodValue === 'BITCOIN') {
+                    cryptoSymbol.textContent = 'BTC';
+                } else if (methodValue === 'ETHEREUM') {
+                    cryptoSymbol.textContent = 'ETH';
+                } else if (methodValue === 'USDT') {
+                    cryptoSymbol.textContent = 'USDT';
+                } else {
+                    cryptoSymbol.textContent = '$';
+                }
+                
+                // Show relevant payment info
+                document.querySelectorAll('.payment-info').forEach(info => {
+                    info.style.display = 'none';
+                });
+                
+                const infoClass = methodValue.toLowerCase() + '-info';
+                document.querySelector('.' + infoClass).style.display = 'block';
+                
+                // Update crypto amount
+                updateCryptoAmount();
+            });
+        });
+        
+        // Copy wallet address to clipboard
+        window.copyToClipboard = function(elementId) {
+            const element = document.getElementById(elementId);
+            element.select();
+            document.execCommand('copy');
+            
+            // Show a success message (optional)
+            alert('Wallet address copied to clipboard!');
+        };
+        
+        // Preview uploaded image
+        document.getElementById('proof_screenshot').addEventListener('change', function(e) {
+            const preview = document.getElementById('proof_preview');
+            const file = e.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+        
+        // Form validation
+        const depositForm = document.getElementById('deposit-form');
+        depositForm.addEventListener('submit', function(e) {
+            const amount = amountInput.value;
+            const transactionId = document.getElementById('transaction_id').value;
+            const proofScreenshot = document.getElementById('proof_screenshot').files[0];
+            
+            if (!amount || amount < 50) {
+                e.preventDefault();
+                alert('Please enter a valid amount (minimum $50)');
+                return;
+            }
+            
+            if (!transactionId) {
+                e.preventDefault();
+                alert('Please enter a transaction ID or reference');
+                return;
+            }
+            
+            if (!proofScreenshot) {
+                e.preventDefault();
+                alert('Please upload payment proof or screenshot');
+                return;
+            }
+        });
+        
+        // Initialize
+        updateCryptoAmount();
+    });
+</script>
+{% endblock %} 

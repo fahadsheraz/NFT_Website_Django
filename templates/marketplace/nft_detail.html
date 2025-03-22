@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ nft.name }} - NFT Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nft-detail-section {
+        padding: 80px 0;
+    }
+    
+    .nft-image-container {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .nft-image {
+        width: 100%;
+        border-radius: 20px;
+    }
+    
+    .badge-status {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 8px 16px;
+        border-radius: 30px;
+        color: white;
+        font-weight: 600;
+        z-index: 10;
+    }
+    
+    .badge-available {
+        background: rgba(56, 178, 172, 0.9);
+    }
+    
+    .badge-sold {
+        background: rgba(237, 100, 166, 0.9);
+    }
+    
+    .badge-owned {
+        background: rgba(246, 173, 85, 0.9);
+    }
+    
+    .nft-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .nft-price {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #6c5ce7;
+        margin-bottom: 20px;
+    }
+    
+    .nft-description {
+        color: #718096;
+        margin-bottom: 30px;
+        line-height: 1.7;
+    }
+    
+    .nft-detail-card {
+        background-color: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    .nft-detail-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #edf2f7;
+    }
+    
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #edf2f7;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: #718096;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .creator-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .creator-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-right: 15px;
+        object-fit: cover;
+    }
+    
+    .creator-details {
+        flex: 1;
+    }
+    
+    .creator-name {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .action-button {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-buy {
+        background: #6c5ce7;
+        color: white;
+    }
+    
+    .btn-buy:hover {
+        background: #5849be;
+        color: white;
+    }
+    
+    .btn-make-offer {
+        background: white;
+        color: #6c5ce7;
+        border: 2px solid #6c5ce7;
+    }
+    
+    .btn-make-offer:hover {
+        background: #f8f7ff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="nft-detail-section">
+    <div class="container">
+        <div class="row">
+            <!-- NFT Image -->
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="nft-image-container">
+                    <img src="/media/{{ nft.image }}" alt="{{ nft.name }}" class="nft-image">
+                    {% if nft.status == 'AVAILABLE' %}
+                    <div class="badge-status badge-available">Available</div>
+                    {% elif nft.status == 'SOLD' %}
+                    <div class="badge-status badge-sold">Sold</div>
+                    {% elif nft.status == 'OWNED' %}
+                    <div class="badge-status badge-owned">Owned</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- NFT Details -->
+            <div class="col-lg-6">
+                <h1 class="nft-title">{{ nft.name }}</h1>
+                <div class="nft-price">${{ nft.price|floatformat:2 }}</div>
+                
+                <!-- Creator Info -->
+                <div class="creator-info">
+                    {% if nft.creator.profile.profile_picture %}
+                    <img src="{{ nft.creator.profile.profile_picture.url }}" alt="{{ nft.creator.username }}" class="creator-avatar">
+                    {% else %}
+                    <img src="{% static 'images/user-placeholder.svg' %}" alt="{{ nft.creator.username }}" class="creator-avatar">
+                    {% endif %}
+                    <div class="creator-details">
+                        <div class="text-muted">Creator</div>
+                        <div class="creator-name">{{ nft.creator.username }}</div>
+                    </div>
+                </div>
+                
+                <p class="nft-description">{{ nft.description }}</p>
+                
+                <!-- Action Buttons -->
+                {% if nft.status == 'AVAILABLE' and user.is_authenticated and user != nft.owner %}
+                    {% if wallet_has_enough_balance %}
+                    <a href="{% url 'marketplace:buy_nft' nft.id %}" class="action-button btn-buy">Buy Now</a>
+                    {% else %}
+                    <a href="{% url 'accounts:deposit' %}" class="action-button btn-buy">Add Funds to Buy</a>
+                    {% endif %}
+                    <a href="{% url 'marketplace:make_offer' nft.id %}" class="action-button btn-make-offer">Make Offer</a>
+                {% elif user.is_authenticated and user == nft.owner and nft.status == 'OWNED' %}
+                    <a href="{% url 'marketplace:sell_nft' nft.id %}" class="action-button btn-buy">List for Sale</a>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'accounts:login' %}?next={% url 'marketplace:nft_detail' nft.id %}" class="action-button btn-buy">Login to Buy</a>
+                {% endif %}
+                
+                <!-- Go back to marketplace -->
+                <a href="{% url 'marketplace:home' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Marketplace
+                </a>
+            </div>
+        </div>
+        
+        <div class="row mt-5">
+            <!-- NFT Details Card -->
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="nft-detail-card">
+                    <h3 class="nft-detail-title">Details</h3>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Category</div>
+                        <div class="detail-value">{{ nft.category.name }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Owner</div>
+                        <div class="detail-value">{{ nft.owner.username }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">{{ nft.status }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Created</div>
+                        <div class="detail-value">{{ nft.created_at|date:"F d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transaction History Card -->
+            <div class="col-lg-6">
+                <div class="nft-detail-card">
+                    <h3 class="nft-detail-title">Transaction History</h3>
+                    
+                    <div class="text-center py-4">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Transaction history will be displayed here once this NFT has been traded.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %} 

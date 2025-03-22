@@ -1,0 +1,357 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - NFTVest{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Dashboard</h1>
+            <div class="dashboard-actions">
+                <a href="{% url 'accounts:deposit' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Deposit Funds
+                </a>
+            </div>
+        </div>
+        
+        <!-- Dashboard Stats -->
+        <div class="row">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                <div class="stat-icon bg-primary">
+                                    <i class="fas fa-wallet"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="stat-value">${{ request.user.profile.balance|floatformat:2 }}</h3>
+                                <p class="stat-label mb-0">Available Balance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                <div class="stat-icon bg-success">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="stat-value">${{ request.user.profile.total_earnings|default:"0.00"|floatformat:2 }}</h3>
+                                <p class="stat-label mb-0">Total Earnings</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                <div class="stat-icon bg-info">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="stat-value">{{ request.user.profile.total_nfts|default:0 }}</h3>
+                                <p class="stat-label mb-0">NFTs Owned</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                <div class="stat-icon bg-warning">
+                                    <i class="fas fa-gift"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="stat-value">{{ request.user.profile.referral_count|default:0 }}</h3>
+                                <p class="stat-label mb-0">Referrals</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart Section -->
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Portfolio Performance</h5>
+                        <div class="btn-group timeframe-selector" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-primary active">1W</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary">1M</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary">3M</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary">1Y</button>
+                        </div>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <canvas id="portfolioChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Portfolio Distribution</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <canvas id="distributionChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Transactions -->
+        <div class="dashboard-card mb-4">
+            <div class="dashboard-card-header">
+                <h5 class="dashboard-card-title">Recent Transactions</h5>
+                <a href="{% url 'accounts:transactions' %}" class="btn btn-sm btn-link">View All</a>
+            </div>
+            <div class="dashboard-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_transactions %}
+                                {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        {% if transaction.transaction_type == 'DEPOSIT' %}
+                                            <span class="text-success"><i class="fas fa-arrow-down me-2"></i>Deposit</span>
+                                        {% elif transaction.transaction_type == 'WITHDRAWAL' %}
+                                            <span class="text-danger"><i class="fas fa-arrow-up me-2"></i>Withdrawal</span>
+                                        {% elif transaction.transaction_type == 'PURCHASE' %}
+                                            <span class="text-primary"><i class="fas fa-shopping-cart me-2"></i>Purchase</span>
+                                        {% elif transaction.transaction_type == 'SALE' %}
+                                            <span class="text-info"><i class="fas fa-tag me-2"></i>Sale</span>
+                                        {% else %}
+                                            <span class="text-secondary"><i class="fas fa-exchange-alt me-2"></i>{{ transaction.transaction_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if transaction.transaction_type == 'DEPOSIT' or transaction.transaction_type == 'SALE' %}
+                                            <span class="text-success">+${{ transaction.amount|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="text-danger">-${{ transaction.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if transaction.status == 'COMPLETED' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif transaction.status == 'PENDING' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif transaction.status == 'FAILED' %}
+                                            <span class="badge bg-danger">Failed</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        <div class="mb-3">
+                                            <i class="fas fa-exchange-alt fa-3x text-muted"></i>
+                                        </div>
+                                        <p class="mb-0">No transactions found.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- My NFTs -->
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h5 class="dashboard-card-title">My NFTs</h5>
+                <a href="{% url 'marketplace:my_nfts' %}" class="btn btn-sm btn-link">View All</a>
+            </div>
+            <div class="dashboard-card-body">
+                <div class="row" id="nft-grid">
+                    {% if owned_nfts %}
+                        {% for nft in owned_nfts %}
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                            <div class="nft-card">
+                                <div class="nft-img-container">
+                                    <img src="{{ nft.image.url }}" alt="{{ nft.name }}" class="nft-img">
+                                    <div class="nft-overlay">
+                                        <a href="{% url 'marketplace:nft_detail' nft.id %}" class="btn btn-light btn-sm rounded-pill">
+                                            <i class="fas fa-eye me-1"></i> View
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="nft-content">
+                                    <h6 class="nft-title">{{ nft.name }}</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="nft-price">${{ nft.price|floatformat:2 }}</div>
+                                        {% if nft.status == 'AVAILABLE' %}
+                                            <span class="badge bg-success">For Sale</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Listed</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-images fa-4x text-muted"></i>
+                            </div>
+                            <h5 class="mb-3">No NFTs in Your Collection</h5>
+                            <p class="mb-4">Start building your collection by exploring the marketplace.</p>
+                            <a href="{% url 'marketplace:index' %}" class="btn btn-primary">
+                                <i class="fas fa-store me-2"></i>Browse Marketplace
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Portfolio Performance Chart
+        var ctx = document.getElementById('portfolioChart').getContext('2d');
+        var portfolioChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'],
+                datasets: [{
+                    label: 'Portfolio Value',
+                    data: [1200, 1350, 1280, 1450, 1520, 1680, 1750],
+                    backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                    borderColor: '#6c5ce7',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#6c5ce7',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return '$ ' + context.raw;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Portfolio Distribution Chart
+        var ctxPie = document.getElementById('distributionChart').getContext('2d');
+        var distributionChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Art', 'Music', 'Virtual Worlds', 'Trading Cards', 'Collectibles'],
+                datasets: [{
+                    data: [35, 20, 15, 10, 20],
+                    backgroundColor: [
+                        '#6c5ce7',
+                        '#00d2d3',
+                        '#ff9f43',
+                        '#ee5253',
+                        '#10ac84'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+        
+        // Timeframe selector handling
+        const timeframeButtons = document.querySelectorAll('.timeframe-selector .btn');
+        timeframeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                timeframeButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Here you would update chart data based on selected timeframe
+                // For demo purposes, we'll just use random data
+                portfolioChart.data.datasets[0].data = Array.from({length: 7}, () => Math.floor(Math.random() * 1000) + 1000);
+                portfolioChart.update();
+            });
+        });
+    });
+</script>
+{% endblock %} 

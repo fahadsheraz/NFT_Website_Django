@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KYC Verification - NFTVest{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<header class="mobile-header d-lg-none">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+            <h5 class="mb-0">KYC Verification</h5>
+        </div>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    {% include 'dashboard/sidebar.html' %}
+    
+    <div class="dashboard-main">
+        <div class="dashboard-content">
+            <div class="container-fluid">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="d-none d-lg-block">KYC Verification</h4>
+                    </div>
+                </div>
+                
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="dashboard-card mb-4">
+                    <div class="dashboard-card-header">
+                        <h5 class="dashboard-card-title">Identity Verification</h5>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="alert alert-info mb-4">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle fa-2x me-3"></i>
+                                <div>
+                                    <h5 class="alert-heading mb-1">Why do we need your information?</h5>
+                                    <p class="mb-0">To comply with regulations and enhance security, we require identity verification for all users. Your information is securely stored and only used for verification purposes.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form method="post" action="{% url 'dashboard:kyc_verification' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <h6 class="mb-3">Personal Information</h6>
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <label for="full_name" class="form-label">Full Name (as on ID)</label>
+                                    <input type="text" class="form-control" id="full_name" name="full_name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                                </div>
+                            </div>
+                            
+                            <h6 class="mb-3">Address Information</h6>
+                            <div class="row mb-4">
+                                <div class="col-md-12 mb-3">
+                                    <label for="address" class="form-label">Address</label>
+                                    <textarea class="form-control" id="address" name="address" rows="2" required></textarea>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" class="form-control" id="city" name="city" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="state" class="form-label">State/Province</label>
+                                    <input type="text" class="form-control" id="state" name="state" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="country" class="form-label">Country</label>
+                                    <select class="form-select" id="country" name="country" required>
+                                        <option value="" selected disabled>Select Country</option>
+                                        <option value="United States">United States</option>
+                                        <option value="United Kingdom">United Kingdom</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="France">France</option>
+                                        <option value="Japan">Japan</option>
+                                        <option value="China">China</option>
+                                        <option value="India">India</option>
+                                        <option value="Brazil">Brazil</option>
+                                        <!-- Add more countries as needed -->
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="postal_code" class="form-label">Postal/ZIP Code</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code" required>
+                                </div>
+                            </div>
+                            
+                            <h6 class="mb-3">Identity Document</h6>
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_type" class="form-label">ID Type</label>
+                                    <select class="form-select" id="id_type" name="id_type" required>
+                                        <option value="" selected disabled>Select ID Type</option>
+                                        <option value="PASSPORT">Passport</option>
+                                        <option value="DRIVING_LICENSE">Driving License</option>
+                                        <option value="NATIONAL_ID">National ID</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_number" class="form-label">ID Number</label>
+                                    <input type="text" class="form-control" id="id_number" name="id_number" required>
+                                </div>
+                            </div>
+                            
+                            <h6 class="mb-3">Document Upload</h6>
+                            <div class="row mb-4">
+                                <div class="col-md-4 mb-3">
+                                    <label for="id_front_image" class="form-label">ID Front Side</label>
+                                    <div class="document-upload">
+                                        <input type="file" class="form-control" id="id_front_image" name="id_front_image" accept="image/*" required>
+                                        <div class="document-preview mt-2 d-none" id="id_front_preview_container">
+                                            <img src="" alt="ID Front Preview" id="id_front_preview" class="img-fluid rounded">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Upload a clear image of the front side of your ID.</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="id_back_image" class="form-label">ID Back Side</label>
+                                    <div class="document-upload">
+                                        <input type="file" class="form-control" id="id_back_image" name="id_back_image" accept="image/*" required>
+                                        <div class="document-preview mt-2 d-none" id="id_back_preview_container">
+                                            <img src="" alt="ID Back Preview" id="id_back_preview" class="img-fluid rounded">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Upload a clear image of the back side of your ID.</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="selfie_with_id" class="form-label">Selfie with ID</label>
+                                    <div class="document-upload">
+                                        <input type="file" class="form-control" id="selfie_with_id" name="selfie_with_id" accept="image/*" required>
+                                        <div class="document-preview mt-2 d-none" id="selfie_preview_container">
+                                            <img src="" alt="Selfie Preview" id="selfie_preview" class="img-fluid rounded">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Upload a selfie of yourself holding your ID.</small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="terms_agreement" required>
+                                <label class="form-check-label" for="terms_agreement">
+                                    I confirm that the information provided is accurate and authentic. I understand that providing false information may result in account termination.
+                                </label>
+                            </div>
+                            
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary" id="submit-kyc">
+                                    <i class="fas fa-check-circle me-2"></i>Submit Verification
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+    }
+    
+    .dashboard-content {
+        flex: 1;
+        padding: 2rem;
+        margin-left: 280px;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .dashboard-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .dashboard-card {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .dashboard-card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .dashboard-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .dashboard-card-body {
+        padding: 1.5rem;
+    }
+    
+    .document-preview img {
+        max-height: 200px;
+        border: 1px solid #ddd;
+    }
+    
+    @media (max-width: 992px) {
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Preview uploaded images
+        function previewImage(input, previewId, containerId) {
+            const preview = document.getElementById(previewId);
+            const container = document.getElementById(containerId);
+            
+            input.addEventListener('change', function() {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        container.classList.remove('d-none');
+                    }
+                    
+                    reader.readAsDataURL(input.files[0]);
+                }
+            });
+        }
+        
+        // Set up image previews
+        previewImage(document.getElementById('id_front_image'), 'id_front_preview', 'id_front_preview_container');
+        previewImage(document.getElementById('id_back_image'), 'id_back_preview', 'id_back_preview_container');
+        previewImage(document.getElementById('selfie_with_id'), 'selfie_preview', 'selfie_preview_container');
+        
+        // Form validation
+        const form = document.querySelector('form');
+        const submitButton = document.getElementById('submit-kyc');
+        const termsCheckbox = document.getElementById('terms_agreement');
+        
+        form.addEventListener('submit', function(event) {
+            if (!termsCheckbox.checked) {
+                event.preventDefault();
+                alert('Please agree to the terms before submitting.');
+            }
+        });
+    });
+</script>
+{% endblock %} 
